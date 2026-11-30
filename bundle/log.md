@@ -1,5 +1,9 @@
 # Refresh log
 
+## 2026-11-30
+
+* **Verification**: Checked the connector archive; no package version changes.
+
 ## 2026-11-25
 
 * **Creation**: Added [ClickHouse Arrow Flight](connectors/ClickHouseArrowFlight.md).

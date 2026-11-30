@@ -15,8 +15,8 @@ generated:
   at: '2026-11-28T13:07:31Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-25T17:23:17Z'
-stale_after: '2026-12-09T17:23:17Z'
+  at: '2026-11-30T14:00:20Z'
+stale_after: '2026-12-14T14:00:20Z'
 ---
 
 | Publisher | Version | Authentication |
