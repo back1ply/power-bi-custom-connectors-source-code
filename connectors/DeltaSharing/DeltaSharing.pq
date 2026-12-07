@@ -1,4 +1,4 @@
-[Version="1.1.4"]
+[Version="1.1.5"]
 section DeltaSharing;
 
 
@@ -8,7 +8,7 @@ shared DeltaSharing.Contents =  Value.ReplaceType(GetShares, SharingServerType);
 // We support readerVersion 3 for delta format
 ConnectorReaderVersion = 3;
 // NOTE: version string needs to be updated both at the top and in the version variable
-version = "1.1.4";
+version = "1.1.5";
 user_agent = "Delta-Sharing-PowerBI/" & version;
 
 // Data Source Kind description
@@ -441,10 +441,15 @@ FetchFileContents = (fileUrls as list, tableSchema as list, partitionColumns as 
         removedColumns = Table.SelectColumns(expanded, columnNames),
 
         // create an empty table from schema so that we atleast show table schema when no data is present
-        withLimit =  if numFiles = 0 then #table(columnNames, {}) else Table.FirstN(removedColumns, rowLimitHint)
+        withLimit =  if numFiles = 0 then #table(columnNames, {}) else Table.FirstN(removedColumns, rowLimitHint),
+
+        // Parquet.Document may return UTC-adjusted timestamps as datetimezone; drop the zone so values match DateTime.Type
+        timestampColumns = List.Select(tableSchema, each [#"type"] = "timestamp"),
+        removedTimeZone = Table.TransformColumns(withLimit, List.Transform(timestampColumns, (column) =>
+            {column[name], (v) => if v is datetimezone then DateTimeZone.RemoveZone(DateTimeZone.ToUtc(v)) else v}))
 
     in
-        Value.ReplaceType(withLimit, ConvertToTableType(tableSchema));
+        Value.ReplaceType(removedTimeZone, ConvertToTableType(tableSchema));
 
 TableProtocolIsDelta = (protocol as record) =>
     let

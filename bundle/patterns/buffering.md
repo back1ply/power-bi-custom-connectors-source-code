@@ -39,9 +39,12 @@ verified:
   at: '2026-10-19T10:10:51Z'
 - by: codex/gpt-6
   at: '2026-10-19T10:10:51Z'
+stale_after: "2026-12-07T13:50:57Z"
 ---
 
 # Buffering tables, lists, and binaries
+
+**Changed since review:** this page or the source it cites has changed since it was last reviewed. Quoted lines and line numbers may be out of date.
 
 ## Mechanism
 

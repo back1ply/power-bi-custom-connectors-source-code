@@ -61,9 +61,12 @@ review:
 verified:
   by: claude-code/claude-opus-5-5
   at: '2026-11-25T20:06:22Z'
+stale_after: "2026-12-07T13:50:57Z"
 ---
 
 # Page generation and cursor traversal
+
+**Changed since review:** this page or the source it cites has changed since it was last reviewed. Quoted lines and line numbers may be out of date.
 
 ## Mechanism
 

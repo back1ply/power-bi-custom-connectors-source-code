@@ -4,6 +4,7 @@
 * [Actian](Actian.md) - Actian. Connect to Actian X Vector, Avalanche, or Ingres
 * [ADPAnalytics](ADPAnalytics.md) - ADP. Connect to ADPAnalytics
 * [Amazon OpenSearch Service](AmazonOpenSearchService.md) - Amazon. Connect to OpenSearch
+* [Amazon S3](AmazonS3.md) - Microsoft.
 * [AmazonAthena](AmazonAthena.md) - Amazon. Connect to Athena
 * [AnaplanConnector](Anaplan.md) - Anaplan. Connect to AnaplanConnectorV2
 * [Asana](Asana.md) - Asana. Connect to Asana
@@ -84,6 +85,8 @@
 * [MariaDB](MariaDB.md) - MariaDB. Connect to MariaDB
 * [MarkLogic](MarkLogicODBC.md) - MarkLogic. MarkLogic
 * [Microsoft Graph Security](MicrosoftGraphSecurity.md) - Microsoft. Connect to Microsoft Graph Security API
+* [Microsoft Outlook Calendar](MicrosoftGraphCalendar.md) - Microsoft. Connect to Outlook Calendar calendars
+* [Microsoft Outlook Mail](MicrosoftGraphMail.md) - Microsoft. Connect to Outlook Mail mail folders
 * [Microsoft Teams Personal Analytics](TeamsAnalytics.md) - Microsoft. Connect to Microsoft Teams Personal Analytics
 * [MicrosoftAzureDataManagerForEnergy](MicrosoftAzureDataManagerForEnergy.md) - Microsoft.
 * [MicrostrategyDataset](MicrostrategyDataset.md) - MicroStrategy. Import data from Strategy Dataset

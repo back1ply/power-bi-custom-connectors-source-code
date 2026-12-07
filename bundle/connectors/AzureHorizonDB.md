@@ -4,24 +4,24 @@ title: Azure HorizonDB Database
 description: Import or connect to an Azure HorizonDB Database
 tags: [aad, usernamepassword]
 x-pqkb-publisher: Microsoft
-x-pqkb-version: 1.0.3
+x-pqkb-version: 1.0.4
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq
   title: AzureHorizonDB.pq
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AzureHorizonDB/1.0.3/AzureHorizonDB_1.0.3.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AzureHorizonDB/1.0.4/AzureHorizonDB_1.0.4.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Microsoft | 1.0.3 | Aad, UsernamePassword |
+| Microsoft | 1.0.4 | Aad, UsernamePassword |
 
 # Source files
 
@@ -35,14 +35,14 @@ Microsoft's published certification rules, checked by reading this version's sou
 | --- | --- | --- | --- |
 | Use section document format. | MUST | Pass | Section document. [AzureHorizonDB.pq line 3](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L3) |
 | Contain a version header above the section document. | MUST | Pass | Version header present. [AzureHorizonDB.pq line 2](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L2) |
-| Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [AzureHorizonDB.pq line 109](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L109) |
-| Have a TestConnection handler. | MUST | Pass | TestConnection defined for AzureHorizonDB. [AzureHorizonDB.pq line 146](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L146) |
-| Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: AzureHorizonDB.Database. [AzureHorizonDB.pq line 21](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L21) |
+| Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [AzureHorizonDB.pq line 127](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L127) |
+| Have a TestConnection handler. | MUST | Pass | TestConnection defined for AzureHorizonDB. [AzureHorizonDB.pq line 164](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L164) |
+| Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: AzureHorizonDB.Database. [AzureHorizonDB.pq line 39](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L39) |
 | Set the Beta flag to true on the initial release. | MUST | Info | No Beta flag in the Publish record. |
-| Have icons. | SHOULD | Pass | Publish record sets icons. [AzureHorizonDB.pq line 171](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L171) |
-| Provide a navigation table. | SHOULD | Pass | Navigation comes from the source function. [AzureHorizonDB.pq line 33](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L33) |
-| Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [AzureHorizonDB.pq line 47](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L47) |
-| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [AzureHorizonDB.pq line 33](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L33) |
+| Have icons. | SHOULD | Pass | Publish record sets icons. [AzureHorizonDB.pq line 190](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L190) |
+| Provide a navigation table. | SHOULD | Pass | Navigation comes from the source function. [AzureHorizonDB.pq line 51](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L51) |
+| Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [AzureHorizonDB.pq line 65](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L65) |
+| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [AzureHorizonDB.pq line 51](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/AzureHorizonDB/AzureHorizonDB.pq#L51) |
 | Pass credentials in a GET query only through CredentialQueryString. | SECURITY | Pass | No credential in a Query record. |
 | Gate tracing behind a flag that is off at submission. | SECURITY | N/A | No Diagnostics tracing. |
 | Never evaluate user-provided or fetched expressions. | SECURITY | N/A | No Expression.Evaluate use. |

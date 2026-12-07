@@ -4,7 +4,7 @@ title: Warehouse
 description: Import Warehouse
 tags: [aad]
 x-pqkb-publisher: Microsoft
-x-pqkb-version: 1.2.48
+x-pqkb-version: 1.2.49
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Warehouse/FabricEnvironment.pqm
@@ -33,19 +33,19 @@ sources:
 - id: file-9
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Warehouse/Workspace.pqm
   title: Workspace.pqm
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Warehouse/1.2.48/Warehouse_1.2.48.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Warehouse/1.2.49/Warehouse_1.2.49.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Microsoft | 1.2.48 | Aad |
+| Microsoft | 1.2.49 | Aad |
 
 # Source files
 
