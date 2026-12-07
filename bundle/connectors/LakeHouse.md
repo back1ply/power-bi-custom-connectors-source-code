@@ -4,7 +4,7 @@ title: Lakehouse
 description: Import data from a Lakehouse
 tags: [aad]
 x-pqkb-publisher: Microsoft
-x-pqkb-version: 1.0.267
+x-pqkb-version: 1.0.273
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/DeltaTableFastCopy.pqm
@@ -54,19 +54,19 @@ sources:
 - id: file-16
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/Workspace.pqm
   title: Workspace.pqm
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/LakeHouse/1.0.267/LakeHouse_1.0.267.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/LakeHouse/1.0.273/LakeHouse_1.0.273.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Microsoft | 1.0.267 | Aad |
+| Microsoft | 1.0.273 | Aad |
 
 # Source files
 
@@ -99,10 +99,10 @@ Microsoft's published certification rules, checked by reading this version's sou
 | Have a TestConnection handler. | MUST | Pass | No TestConnection in Lakehouse; tests through a Table.View OnTestConnection handler. [LakeHouse.pq line 266](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L266) |
 | Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: Lakehouse.Contents. [LakeHouse.pq line 111](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L111) |
 | Set the Beta flag to true on the initial release. | MUST | Info | No Beta flag in the Publish record. |
-| Have icons. | SHOULD | Pass | Publish record sets icons. [LakeHouse.pq line 3602](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L3602) |
+| Have icons. | SHOULD | Pass | Publish record sets icons. [LakeHouse.pq line 3556](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L3556) |
 | Provide a navigation table. | SHOULD | Pass | Builds a navigation table. [LakeHouse.pq line 311](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L311) |
 | Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [LakeHouse.pq line 117](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L117) |
-| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [LakeHouse.pq line 2877](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L2877) |
+| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [MDSync.pqm line 692](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/MDSync.pqm#L692) |
 | Pass credentials in a GET query only through CredentialQueryString. | SECURITY | Pass | No credential in a Query record. |
 | Gate tracing behind a flag that is off at submission. | SECURITY | Review | Tracing without a recognised flag. [DeltaTableFastCopy.pqm line 12](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/DeltaTableFastCopy.pqm#L12) |
-| Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [LakeHouse.pq line 3612](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L3612) |
+| Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [LakeHouse.pq line 3566](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/LakeHouse/LakeHouse.pq#L3566) |

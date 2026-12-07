@@ -1,5 +1,5 @@
 [
-    Version = "3.1.35",
+    Version = "3.1.36",
     Requires = [
         Legacy = "[0.0,)",
         DataSource = "[0.0,)",

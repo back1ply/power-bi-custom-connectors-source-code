@@ -1,5 +1,5 @@
 [
-    Version = "1.0.267",
+    Version = "1.0.273",
     Requires = [
         Core = "[0.0,)",
         DataSource = "[0.0,)",
@@ -57,7 +57,7 @@ ValidateStagingArtifacts = Utils[Value.ConvertToLogical](Environment.FeatureSwit
 UseFileCache = Utils[Value.ConvertToLogical](Environment.FeatureSwitch("MashupFlight_UseFileCache", false));
 
 CacheTrimDuration = Value.ConvertToNumber(Environment.FeatureSwitch("MashupFlight_CacheTrimDuration", 86400));
-EnablePartitionedRefresh = Utils[Value.ConvertToLogical](Environment.FeatureSwitch("MashupFlight_EnablePartitionedRefresh", false));
+EnablePartitionedRefresh = true;
 ForceMDSyncForODLakehouse = Utils[Value.ConvertToLogical](Environment.FeatureSwitch("MashupFlight_ForceMDSyncForODLakehouse", false));
 TranslateKeyNotFound = Utils[Value.ConvertToLogical](Environment.FeatureSwitch("MashupFlight_TranslateKeyNotFound", false));
 HideSysAndQueryInsightsSchema = Utils[Value.ConvertToLogical](Environment.FeatureSwitch("MashupFlight_HideSysAndQueryInsightsSchema", false));
@@ -1734,7 +1734,6 @@ GenerateViewForSqlTableData = (
                     else Function.Invoke(function, List.ReplaceRange(args, index, 1, {content2})),
                 OnSelectRows = (selector) => if EnablePartitionedRefresh
                         and deltaTableContent2 <> null
-                        and deltaTableContent2[RawDeltaTable]? <> null
                     then
                         Diagnostics.Trace(TraceLevel.Information, 
                             [
@@ -1746,7 +1745,7 @@ GenerateViewForSqlTableData = (
                                 options,
                                 baseUrl,
                                 selector,
-                                deltaTableContent2[RawDeltaTable]{[Id = tableId]}[Data],
+                                deltaTableContent2,
                                 tableId,
                                 onelakeTableUrl,
                                 cacheTableInsertRecord
@@ -1775,7 +1774,7 @@ TableViewWithVersionHandlers = (
     cacheLocation as record,
     baseUrl as text,
     selector as function,
-    deltaTable as table,
+    deltaTableContent as record,
     tableId  as text,
     onelakeTableUrl as text,
     cacheTableInsertRecord as record) =>
@@ -1784,7 +1783,8 @@ TableViewWithVersionHandlers = (
         OnInvoke = (function, args, index) =>
             if (function = Value.Versions) then 
                 let
-                    fileUrl = GenerateVersionTableBaseLocation(cacheLocation, baseUrl)
+                    fileUrl = GenerateVersionTableBaseLocation(cacheLocation, baseUrl),
+                    deltaTable = deltaTableContent[RawDeltaTable]{[Id = tableId]}[Data]
                 in
                     GetLakehouseTableVersions(
                         onelakeTableUrl,
@@ -2872,70 +2872,24 @@ tryCacheActions = (actions, actionName) => Action.Sequence
 // | 2. OneLake Storage (which is adls storage)
 // -----------------------------------------------------
 
-GetServiceToken = (resource) =>
-    let
-        currentCredentials = Extension.CurrentCredential(),
-        trimmedResource = Text.TrimEnd(resource, "/"),
-        prop = "ServiceAccessToken:" & trimmedResource,
-        propWithSlash = "ServiceAccessToken:" & trimmedResource & "/",
-        tokenValue = Record.FieldOrDefault(currentCredentials[Properties], prop, Record.FieldOrDefault(currentCredentials[Properties], propWithSlash, null))
-    in
-        tokenValue;
-
 OneLake.Contents = (entityUrl as text) =>
     Extension.InvokeWithCredentials(
-        (datasource) =>
-            let
-                baseCredential = GetCredential(AadAdlsStorageResource),
-                capacityId = Extension.CurrentApplication()[PBI_CapacityObjectId]?,
-                s2sToken = GetServiceToken(AadAdlsStorageResource),
-                plCredential = if capacityId <> null and s2sToken <> null
-                    then [CapacityId = capacityId, ServiceAccessToken = s2sToken]
-                    else []
-            in
-                baseCredential & plCredential,
+        (datasource) => Utils[GetServiceCredentials](AadAdlsStorageResource),
         () => AzureStorage.DataLake(entityUrl, [HierarchicalNavigation=true, IsOneLake = true]));
 
 OneLake.FileContents = (entityUrl as text) =>
     Extension.InvokeWithCredentials(
-        (datasource) =>
-            let
-                baseCredential = GetCredential(AadAdlsStorageResource),
-                capacityId = Extension.CurrentApplication()[PBI_CapacityObjectId]?,
-                s2sToken = GetServiceToken(AadAdlsStorageResource),
-                plCredential = if capacityId <> null and s2sToken <> null
-                    then [CapacityId = capacityId, ServiceAccessToken = s2sToken]
-                    else []
-            in
-                baseCredential & plCredential,
+        (datasource) => Utils[GetServiceCredentials](AadAdlsStorageResource),
         () => AzureStorage.DataLakeContents(entityUrl));
 
 OneLake.BlobContents = (entityUrl as text) =>
     Extension.InvokeWithCredentials(
-        (datasource) =>
-            let
-                baseCredential = GetCredential(AadAdlsStorageResource),
-                capacityId = Extension.CurrentApplication()[PBI_CapacityObjectId]?,
-                s2sToken = GetServiceToken(AadAdlsStorageResource),
-                plCredential = if capacityId <> null and s2sToken <> null
-                    then [CapacityId = capacityId, ServiceAccessToken = s2sToken]
-                    else []
-            in
-                baseCredential & plCredential,
+        (datasource) => Utils[GetServiceCredentials](AadAdlsStorageResource),
         () => AzureStorage.BlobContents(entityUrl));
 
 OneLake.ContentsNonHierarchical = (entityUrl as text) =>
     Extension.InvokeWithCredentials(
-        (datasource) =>
-            let
-                baseCredential = GetCredential(AadAdlsStorageResource),
-                capacityId = Extension.CurrentApplication()[PBI_CapacityObjectId]?,
-                s2sToken = GetServiceToken(AadAdlsStorageResource),
-                plCredential = if capacityId <> null and s2sToken <> null
-                    then [CapacityId = capacityId, ServiceAccessToken = s2sToken]
-                    else []
-            in
-                baseCredential & plCredential,
+        (datasource) => Utils[GetServiceCredentials](AadAdlsStorageResource),
         () => AzureStorage.DataLake(entityUrl, [IsOneLake = true]));
 
 // -----------------------------------------------------

@@ -1,4 +1,4 @@
-[ Version = "1.2.13" ]
+[ Version = "1.2.19" ]
 section OneLakeFile;
 
 apiUrl = Environment.FeatureSwitch("PowerBiUri", "https://api.powerbi.com");
@@ -195,6 +195,9 @@ ResolveArtifact = (workspaceId as text, artifactName as text, artifactType as te
 // https://learn.microsoft.com/en-us/rest/api/fabric/core/items/list-items?tabs=HTTP
 ResolveArtifactId = (workspaceId as text, artifactName as text, artifactType as text) as text =>
     let
+        sourceContext = WorkspacePrivateLink[GetSourceAccessContext](Extension.CurrentCredential()),
+        s2sHeaders = WorkspacePrivateLink[GetPrivateLinkS2SHeader](
+            sourceContext[WorkspaceId]? ?? workspaceId, sourceContext[TenantId]?, sourceContext[RealmId]?),
         workspaceSpecificApiUrl = WorkspacePrivateLink[GetWorkspaceBaseUrl](apiUrl, workspaceId),
         isPL = WorkspacePrivateLink[IsWorkspacePLUrl](workspaceSpecificApiUrl),
         endPoint = Text.Format("v1/workspaces/#{0}/items?type=#{1}", {workspaceId, artifactType}),
@@ -202,7 +205,7 @@ ResolveArtifactId = (workspaceId as text, artifactName as text, artifactType as 
         url = Uri.Combine(workspaceSpecificApiUrl, connectionPath),
         response = Utils[Web.JsonContents](
             url,
-            /*headers*/ WorkspacePrivateLink[GetPrivateLinkS2SHeader](workspaceId),
+            /*headers*/ s2sHeaders,
             /*additionalHandlers*/ null,
             /*jsonBody*/ null,
             /*startState*/ null,
@@ -295,7 +298,16 @@ ParseOneLakePath = (path as text) as record =>
 
 OneLakeDataLake = (entityUrl as text) =>
     Extension.InvokeWithCredentials(
-        (datasource) => Utils[GetCredential](AadAdlsStorageResource),
+        (datasource) =>
+            let
+                baseCredential = Utils[GetServiceCredentials](AadAdlsStorageResource),
+                sourceContext = WorkspacePrivateLink[GetSourceAccessContext](baseCredential),
+                sourceContextCredential =
+                    if sourceContext = null then []
+                    else [S2SAccessContext = WorkspacePrivateLink[GenerateS2SAccessContextHeaderValue](
+                        sourceContext[WorkspaceId], sourceContext[TenantId], sourceContext[RealmId])]
+            in
+                baseCredential & sourceContextCredential,
         () => AzureStorage.DataLake(entityUrl, [HierarchicalNavigation = true, IsOneLake = true]));
 
 OneLakeFile.Publish = [

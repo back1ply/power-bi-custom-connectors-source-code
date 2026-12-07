@@ -1,5 +1,5 @@
 // Connector that mocks PostgreSQL
-[Version = "1.0.3"]
+[Version = "1.0.4"]
 section AzureHorizonDB;
 
 AzureHorizonResourceRecord = [
@@ -17,6 +17,24 @@ AzureHorizonResource = Record.FieldOrDefault(
 );
 
 ResourcePathSeparator = ";";
+
+AzureHorizonEndpointSuffixes = [
+    global = ".horizondb.azure.com"
+];
+
+IsKnownEndpoint = (resourcePath as text) as logical =>
+    let
+        pathParts = Text.Split(resourcePath, ResourcePathSeparator),
+        serverParts = Text.Split(pathParts{0}, ":"),
+        host = serverParts{0},
+        cloud = Environment.FeatureSwitch("Cloud", DefaultCloud),
+        suffix = Record.FieldOrDefault(AzureHorizonEndpointSuffixes, cloud, null)
+    in
+        List.Count(pathParts) = 2 and Text.Trim(pathParts{1}) <> ""
+            and suffix <> null and List.Count(serverParts) <= 2
+            and not Text.Contains(pathParts{0}, ",")
+            and Text.Select(host, {"a".."z", "A".."Z", "0".."9", "-", "."}) = host
+            and Text.EndsWith(host, suffix, Comparer.OrdinalIgnoreCase);
 
 [DataSource.Kind = "AzureHorizonDB", Publish = "AzureHorizonDB.Publish"]
 shared AzureHorizonDB.Database = Value.ReplaceType(AzureHorizonDB.DatabaseImpl, AzureHorizonDBDataBaseType);
@@ -148,6 +166,7 @@ AzureHorizonDB = [
     MakeResourcePath = MakeResourcePath,
     ParseResourcePath = ParseResourcePath,
     TestConnection = (resourcePath) => {"AzureHorizonDB.Database"} & ParseResourcePath(resourcePath),
+    IsKnownEndpoint = IsKnownEndpoint,
     Authentication = [
         // Key = [],
         UsernamePassword = [],

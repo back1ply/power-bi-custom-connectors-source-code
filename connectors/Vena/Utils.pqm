@@ -185,8 +185,31 @@
     in
         output,
 
+    // Shared helper: applies all schema transformations to a raw values table.
+    Values.FinalizeTable = (rawTable as table, showTextIntersections as logical) as table =>
+    let
+        valueColumnRenamed = Table.TransformColumnNames(rawTable, Column.ValidateName), // Changes "value" to "[Values]"
+        TextTransformationList = List.Transform(Table.ColumnNames(valueColumnRenamed), each {_, type text}),
+        TextTypeTransformation = Table.TransformColumnTypes(valueColumnRenamed, TextTransformationList),
+        
+        // While [Values] is still text, capture the original and derive its type
+        WithTextValues = if showTextIntersections then
+            Table.AddColumn(TextTypeTransformation, "[Text Values]", each Record.Field(_, "[Values]"), type text)
+        else
+            TextTypeTransformation,
+        WithValueType = if showTextIntersections then
+            Table.AddColumn(WithTextValues, "[Value Type]", each (Number.FromStable(Record.Field(_, "[Values]")))[ValueType], type text)
+        else
+            WithTextValues,
+            
+        // Convert [Values] to its numeric form
+        NumbersTransformed = Table.TransformColumns(WithValueType, {"[Values]", each (Number.FromStable(_))[Value]}),
+        FinalTable = Table.TransformColumnTypes(NumbersTransformed, {"[Values]", type number})
+    in
+        FinalTable,
+
     // Create a table for the models values using export API
-    Values.CreateTableForModelWithNewExportApiJson = (modelUrl as text, VenaBasic as text, pbic_version as text, pageSize as text, optional modelQuery as text) =>
+    Values.CreateTableForModelWithNewExportApiJson = (modelUrl as text, VenaBasic as text, pbic_version as text, pageSize as text, showTextIntersections as logical, optional modelQuery as text) =>
     let
         commonUrlSuffix = "&pbic_refresh_id=" & Text.NewGuid() & "&pbic_ver=" & pbic_version,
         firstUrlSuffix = if modelQuery is null then
@@ -235,36 +258,25 @@
         // Convert to table using extracted headers
         dataTable = Table.FromRows(combinedList, headers),
 
-        finalTable = try
-            let
-                valueColumnRenamed = Table.TransformColumnNames(dataTable, Column.ValidateName), // Changes "value" to "[Values]"
-                TextTransformationList = List.Transform(Table.ColumnNames(valueColumnRenamed), each {_, type text}),
-                TextTypeTransformation = Table.TransformColumnTypes(valueColumnRenamed, TextTransformationList),
-                NumbersTransformed = Table.TransformColumns(TextTypeTransformation, {"[Values]", Number.FromStable}),
-                NumberTypedColumn = Table.TransformColumnTypes(NumbersTransformed, {"[Values]", type number})
-            in
-                NumberTypedColumn
-        otherwise
-            Table.FromValue(dataTable)
+        finalTable = 
+                try
+                    Values.FinalizeTable(dataTable, showTextIntersections)
+                otherwise
+                    Table.FromValue(dataTable)
     in
         {"values", "values" & modelUrl, finalTable, NavTable[ItemKind], NavTable[ItemName], true}, 
 
     // Create a table for the models values
-    Values.CreateTableForModel = (modelUrl as text, VenaBasic as text, pbic_version as text, optional modelQuery as text) =>
+    Values.CreateTableForModel = (modelUrl as text, VenaBasic as text, pbic_version as text, showTextIntersections as logical, optional modelQuery as text) =>
     let
         response = Values.Fetch(modelUrl, VenaBasic, pbic_version, modelQuery),
         Table = try
-            let
-                Promoted = Table.PromoteHeaders(response),
-                valueColumnRenamed = Table.TransformColumnNames(Promoted, Column.ValidateName), // Changes "value" to "[Values]"
-                TextTransformationList = List.Transform(Table.ColumnNames(valueColumnRenamed), each {_, type text}),
-                TextTypeTransformation = Table.TransformColumnTypes(valueColumnRenamed, TextTransformationList),
-                NumbersTransformed = Table.TransformColumns(TextTypeTransformation, {"[Values]", Number.FromStable}),
-                NumberTypedColumn = Table.TransformColumnTypes(NumbersTransformed, {"[Values]", type number})
-            in
-                NumberTypedColumn
-        otherwise
-            Table.FromValue(response)
+                    let
+                        Promoted = Table.PromoteHeaders(response)
+                    in
+                        Values.FinalizeTable(Promoted, showTextIntersections)
+                otherwise
+                    Table.FromValue(response)
     in
         {"values", "values" & modelUrl, Table, NavTable[ItemKind], NavTable[ItemName], true},
     
@@ -291,16 +303,19 @@
     in
         navigationTable,
     
-    // Used to transform any value into its number representation,
-    // or 0 if it cannot be transformed
-    Number.FromStable = (var as any) =>
+    // Parses a raw text value into a record [Value, ValueType]:
+    //   Value     — numeric form of the input (0 for blank/non-numeric)
+    //   ValueType — "Blank", "Numeric", or "Text"
+    // The backend sends numbers in "en-US" format; culture is pinned so regional settings don't affect parsing.
+    // see this link for a list of cultures https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/a9eac961-e77d-41a6-90a5-ce1a8b0cdb9c?redirectedfrom=MSDN
+    Number.FromStable = (var as any) as record =>
     let
-        // The backend sends numbers in a "en-US" compatible format and we need to make sure that the local region settings don't affect this check.
-        // see this link for a list of cultures https://docs.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/a9eac961-e77d-41a6-90a5-ce1a8b0cdb9c?redirectedfrom=MSDN
         defaultCulture = "en-US",
-        number = try Number.From(var, defaultCulture) otherwise 0
+        num = try Number.From(var, defaultCulture) otherwise null
     in
-        number,
+        if var = null or var = "" or var = "null" then [Value = null, ValueType = "Blank"]
+        else if num <> null then [Value = num, ValueType = "Numeric"]
+        else [Value = 0, ValueType = "Text"],
 
     // Special case the value column because some people have dimensions named "value"
     Column.ValidateName = (name as text) =>

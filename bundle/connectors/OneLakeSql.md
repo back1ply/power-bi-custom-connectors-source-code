@@ -4,7 +4,7 @@ title: OneLakeSql
 description: Power BI connector source for OneLakeSql.
 tags: [aad]
 x-pqkb-publisher: Microsoft
-x-pqkb-version: 1.0.26
+x-pqkb-version: 1.0.29
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq
@@ -24,19 +24,19 @@ sources:
 - id: file-6
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/Workspace.pqm
   title: Workspace.pqm
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/OneLakeSql/1.0.26/OneLakeSql_1.0.26.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/OneLakeSql/1.0.29/OneLakeSql_1.0.29.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Microsoft | 1.0.26 | Aad |
+| Microsoft | 1.0.29 | Aad |
 
 # Source files
 
@@ -58,11 +58,11 @@ Microsoft's published certification rules, checked by reading this version's sou
 | Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [OneLakeSql.pq line 138](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L138) |
 | Have a TestConnection handler. | MUST | Pass | TestConnection defined for OneLakeSql. [OneLakeSql.pq line 40](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L40) |
 | Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Fail | Shared function OneLake.SqlAnalytics (kind OneLakeSql) does not follow DataSourceKind.FunctionName or uses 'Power BI', 'Connector', or 'API'. [OneLakeSql.pq line 130](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L130) |
-| Set the Beta flag to true on the initial release. | MUST | Info | Beta = true in this version. [OneLakeSql.pq line 338](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L338) |
-| Have icons. | SHOULD | Pass | Publish record sets icons. [OneLakeSql.pq line 345](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L345) |
+| Set the Beta flag to true on the initial release. | MUST | Info | Beta = true in this version. [OneLakeSql.pq line 347](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L347) |
+| Have icons. | SHOULD | Pass | Publish record sets icons. [OneLakeSql.pq line 354](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L354) |
 | Provide a navigation table. | SHOULD | Pass | Navigation comes from the source function. [OneLakeSql.pq line 241](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L241) |
 | Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [OneLakeSql.pq line 115](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L115) |
-| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [Utils.pqm line 432](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/Utils.pqm#L432) |
+| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [OneLakeSql.pq line 254](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L254) |
 | Pass credentials in a GET query only through CredentialQueryString. | SECURITY | Pass | No credential in a Query record. |
 | Gate tracing behind a flag that is off at submission. | SECURITY | Review | Tracing without a recognised flag. [Table.NavigationTableView.pqm line 68](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/Table.NavigationTableView.pqm#L68) |
 | Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [OneLakeSql.pq line 9](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/OneLakeSql/OneLakeSql.pq#L9) |

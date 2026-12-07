@@ -495,13 +495,39 @@ let
         in
             credentialToReturn,
 
+    GetServiceToken = (resource) =>
+        let
+            currentCredentials = Extension.CurrentCredential(),
+            trimmedResource = Text.TrimEnd(resource, "/"),
+            prop = "ServiceAccessToken:" & trimmedResource,
+            propWithSlash = "ServiceAccessToken:" & trimmedResource & "/",
+            tokenValue = Record.FieldOrDefault(currentCredentials[Properties], prop, Record.FieldOrDefault(currentCredentials[Properties], propWithSlash, null))
+        in
+            tokenValue,
+
+    // Same as GetCredential, plus the top-level CapacityId and ServiceAccessToken fields (only when both are available)
+    // that the engine turns into the OneLake S2S storage headers.
+    GetServiceCredentials = (resource) =>
+        let
+            baseCredential = GetCredential(resource),
+            capacityId = Extension.CurrentApplication()[PBI_CapacityObjectId]?,
+            s2sToken = GetServiceToken(resource),
+            plCredential = if capacityId <> null and s2sToken <> null
+                then [CapacityId = capacityId, ServiceAccessToken = s2sToken]
+                else []
+        in
+            baseCredential & plCredential,
+
     // OneLake URL helpers
     GetOneLakeBaseUrl = (cloudEnv, isMsit as logical, includeHttps as logical) => 
     let
         OneLakePBIBaseUrl = Environment.FeatureSwitch("PowerBiUri", "https://api.powerbi.com"),
         OneLakeFormatWithHttps = "https://#{0}",
         result = 
-            if cloudEnv = "tip1" 
+            if Text.Contains(OneLakePBIBaseUrl, "onebox")
+            then
+                "localhost-onebox.pbidedicated.windows-int.net:10443" // checked first so it also wins when the cloud is Ppe
+            else if cloudEnv = "tip1"
                 or Text.Contains(OneLakePBIBaseUrl, "powerbistagingapi") 
                 or Text.Contains(OneLakePBIBaseUrl, "dxtapi") 
             then
@@ -572,6 +598,7 @@ in
         
         // Credential functions
         GetCredential = GetCredential,
+        GetServiceCredentials = GetServiceCredentials,
         
         // OneLake functions
         GetOneLakeBaseUrl = GetOneLakeBaseUrl,

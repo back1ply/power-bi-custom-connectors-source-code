@@ -1,4 +1,4 @@
-[ Version = "1.0.26" ]
+[ Version = "1.0.29" ]
 section OneLakeSql;
 
 AadSqlResource = "https://database.windows.net/";
@@ -251,6 +251,9 @@ GetSqlEndpointNavTable_WithPermissions = (tdsEndPoint as text, database as text,
 // https://learn.microsoft.com/en-us/rest/api/fabric/sqlendpoint/items/get-connection-string?tabs=HTTP&tryIt=true&source=docs
 GetSqlEndPointsTable = (workspaceId as text) as table =>
     let
+        sourceContext = WorkspacePrivateLink[GetSourceAccessContext](Extension.CurrentCredential()),
+        s2sHeaders = WorkspacePrivateLink[GetPrivateLinkS2SHeader](
+            sourceContext[WorkspaceId]? ?? workspaceId, sourceContext[TenantId]?, sourceContext[RealmId]?),
         workspaceSpecificApiUrl = WorkspacePrivateLink[GetWorkspaceBaseUrl](apiUrl, workspaceId),
         isPL = WorkspacePrivateLink[IsWorkspacePLUrl](workspaceSpecificApiUrl),
         endPoints = Text.Format("v1/workspaces/#{0}/sqlEndpoints", {workspaceId}),
@@ -258,7 +261,7 @@ GetSqlEndPointsTable = (workspaceId as text) as table =>
         url = Uri.Combine(workspaceSpecificApiUrl, connectionPath),
         response = Utils[Web.JsonContents](
             url,
-            /*headers*/ WorkspacePrivateLink[GetPrivateLinkS2SHeader](workspaceId),
+            /*headers*/ s2sHeaders,
             /*additionalHandlers*/ null,
             /*jsonBody*/ null,
             /*startState*/ null,
@@ -279,6 +282,9 @@ GetSqlEndPoints = (jsonResponse as record) as table =>
 
 GetWarehousesTable = (workspaceId as text) as table =>
     let
+        sourceContext = WorkspacePrivateLink[GetSourceAccessContext](Extension.CurrentCredential()),
+        s2sHeaders = WorkspacePrivateLink[GetPrivateLinkS2SHeader](
+            sourceContext[WorkspaceId]? ?? workspaceId, sourceContext[TenantId]?, sourceContext[RealmId]?),
         workspaceSpecificApiUrl = WorkspacePrivateLink[GetWorkspaceBaseUrl](apiUrl, workspaceId),
         isPL = WorkspacePrivateLink[IsWorkspacePLUrl](workspaceSpecificApiUrl),
         warehouses = Text.Format("v1/workspaces/#{0}/warehouses", {workspaceId}),
@@ -286,7 +292,7 @@ GetWarehousesTable = (workspaceId as text) as table =>
         url = Uri.Combine(workspaceSpecificApiUrl, connectionPath),
         response = Utils[Web.JsonContents](
             url,
-            /*headers*/ WorkspacePrivateLink[GetPrivateLinkS2SHeader](workspaceId),
+            /*headers*/ s2sHeaders,
             /*additionalHandlers*/ null,
             /*jsonBody*/ null,
             /*startState*/ null,
@@ -317,6 +323,9 @@ GetWarehouses = (jsonResponse as record) as table =>
 
 GetSqlConnectionString = (workspaceId as text, sqlEndpointId as text) as record =>
     let
+        sourceContext = WorkspacePrivateLink[GetSourceAccessContext](Extension.CurrentCredential()),
+        s2sHeaders = WorkspacePrivateLink[GetPrivateLinkS2SHeader](
+            sourceContext[WorkspaceId]? ?? workspaceId, sourceContext[TenantId]?, sourceContext[RealmId]?),
         workspaceSpecificApiUrl = WorkspacePrivateLink[GetWorkspaceBaseUrl](apiUrl, workspaceId),
         isPL = WorkspacePrivateLink[IsWorkspacePLUrl](workspaceSpecificApiUrl),
         endPoint = Text.Format("v1/workspaces/#{0}/sqlEndpoints/#{1}/connectionString", {workspaceId, sqlEndpointId}),
@@ -324,7 +333,7 @@ GetSqlConnectionString = (workspaceId as text, sqlEndpointId as text) as record 
         url = Uri.Combine(workspaceSpecificApiUrl, connectionPath),
         connectionStringRecord = Utils[Web.JsonContents](
             url,
-            /*headers*/ WorkspacePrivateLink[GetPrivateLinkS2SHeader](workspaceId),
+            /*headers*/ s2sHeaders,
             /*additionalHandlers*/ null,
             /*jsonBody*/ null,
             /*startState*/ null,

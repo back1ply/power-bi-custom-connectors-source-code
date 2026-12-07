@@ -4,7 +4,7 @@ title: Vena
 description: Connect to Vena
 tags: [usernamepassword]
 x-pqkb-publisher: Vena
-x-pqkb-version: 1.1.1
+x-pqkb-version: 1.2.0
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Main.pqm
@@ -15,19 +15,19 @@ sources:
 - id: file-3
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq
   title: Vena.pq
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Vena/1.1.1/Vena_1.1.1.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Vena/1.2.0/Vena_1.2.0.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Vena | 1.1.1 | UsernamePassword |
+| Vena | 1.2.0 | UsernamePassword |
 
 # Source files
 
@@ -43,14 +43,14 @@ Microsoft's published certification rules, checked by reading this version's sou
 | --- | --- | --- | --- |
 | Use section document format. | MUST | Pass | Section document. [Vena.pq line 10](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L10) |
 | Contain a version header above the section document. | MUST | Pass | Version header present. [Vena.pq line 4](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L4) |
-| Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [Vena.pq line 19](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L19) |
-| Have a TestConnection handler. | MUST | Pass | TestConnection defined for Vena. [Vena.pq line 209](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L209) |
-| Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: Vena.Contents. [Vena.pq line 13](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L13) |
+| Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [Vena.pq line 27](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L27) |
+| Have a TestConnection handler. | MUST | Pass | TestConnection defined for Vena. [Vena.pq line 258](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L258) |
+| Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: Vena.Contents, Vena.Contents2. [Vena.pq line 16](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L16) |
 | Set the Beta flag to true on the initial release. | MUST | Info | No Beta flag in the Publish record. |
-| Have icons. | SHOULD | Pass | Publish record sets icons. [Vena.pq line 232](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L232) |
+| Have icons. | SHOULD | Pass | Publish record sets icons. [Vena.pq line 281](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L281) |
 | Provide a navigation table. | SHOULD | Pass | Builds a navigation table. [Main.pqm line 8](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Main.pqm#L8) |
-| Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [Vena.pq line 224](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L224) |
-| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [Vena.pq line 52](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L52) |
+| Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [Vena.pq line 273](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L273) |
+| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [Vena.pq line 106](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L106) |
 | Pass credentials in a GET query only through CredentialQueryString. | SECURITY | Pass | No credential in a Query record. |
 | Gate tracing behind a flag that is off at submission. | SECURITY | N/A | No Diagnostics tracing. |
-| Never evaluate user-provided or fetched expressions. | SECURITY | Review | VenaImpl evaluates an expression not loaded from the package. [Vena.pq line 40](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L40) |
+| Never evaluate user-provided or fetched expressions. | SECURITY | Review | VenaImpl2 evaluates an expression not loaded from the package. [Vena.pq line 87](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Vena/Vena.pq#L87) |

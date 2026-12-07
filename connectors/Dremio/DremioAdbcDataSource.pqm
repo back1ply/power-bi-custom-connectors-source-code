@@ -17,6 +17,8 @@ let
         error Error.Record("Expression.Error","The Adbc.Query function is not available in this environment"),
     Adbc.Connection = try #shared[Adbc.Connection] otherwise (driver, databaseProperties, connectionProperties, options) =>
         error Error.Record("Expression.Error", "The Adbc.Connection function is not available in this environment"),
+    DataSource.TestConnection = try #shared[DataSource.TestConnection] otherwise (table) =>
+        error Error.Record("Expression.Error", "The DataSource.TestConnection function is not available in this environment"),
     Tables.NavigationPropertyGenerator = try #shared[Tables.NavigationPropertyGenerator] otherwise null,
 
     // Core module dependencies
@@ -573,6 +575,7 @@ let
             withFolding = Table.View(null, [
                 GetType = () => MakeNavTableType(isLeaf),
                 GetRows = () => withKind,
+                OnTestConnection = () => DataSource.TestConnection(context[ExecuteQuery]("SELECT 1")),
                 OnSelectRows = (selector) => FoldNavigationStep(selector, getTables, kind),
                 OnNativeQuery = (cmd, params, opts) => NativeQuery(context, cmd),
                 ThrowFoldingFailures = false
@@ -718,6 +721,8 @@ in
         TypeFacets = DremioSqlGenerator[TypeFacets],
         DremioAdbcDatabase = DremioAdbcDatabase,
         DremioCloudAdbcDatabase = DremioCloudAdbcDatabase,
+        MakeNavTableType = MakeNavTableType,
+        ParseUseAdbcConnectionOption = ParseUseAdbcConnectionOption,
         DremioAdbcConnection = DremioAdbcConnection,
         DremioAdbcDataSource = DremioAdbcDataSource,
         DremioCloudAdbcDataSource = DremioCloudAdbcDataSource,

@@ -1,5 +1,29 @@
 # Refresh log
 
+## 2026-12-07
+
+* **Creation**: Added [Amazon S3](connectors/AmazonS3.md).
+* **Creation**: Added [Microsoft Outlook Calendar](connectors/MicrosoftGraphCalendar.md).
+* **Creation**: Added [Microsoft Outlook Mail](connectors/MicrosoftGraphMail.md).
+* **Update**: [Attio](connectors/Attio.md) 1.0.1 → 1.0.2.
+* **Update**: [Azure HorizonDB Database](connectors/AzureHorizonDB.md) 1.0.3 → 1.0.4.
+* **Update**: [Azure Database for PostgreSQL](connectors/AzurePostgreSQL.md) 1.3.2 → 1.3.3.
+* **Update**: [Bitbucket](connectors/Bitbucket.md) 1.0.1 → 1.0.2.
+* **Update**: [Bitly](connectors/Bitly.md) 1.0.1 → 1.0.2.
+* **Update**: [Celonis EMS](connectors/Celonis.md) 2.2.0 → 3.0.1.
+* **Update**: [Azure Databricks](connectors/Databricks.md) 2.0.34 → 2.0.39.
+* **Update**: [Delta Sharing](connectors/DeltaSharing.md) 1.1.4 → 1.1.5.
+* **Update**: [Dremio](connectors/Dremio.md) 3.16.1 → 3.16.3.
+* **Update**: [Eduframe](connectors/Eduframe.md) 2.4.0 → 2.4.1.
+* **Update**: [SQL database in Fabric](connectors/FabricSql.md) 1.2.47 → 1.2.49.
+* **Update**: [FifteenFive](connectors/FifteenFive.md) 1.0.1 → 1.0.2.
+* **Update**: [Lakehouse](connectors/LakeHouse.md) 1.0.267 → 1.0.273.
+* **Update**: [OneLake Files](connectors/OneLakeFile.md) 1.2.13 → 1.2.19.
+* **Update**: [OneLakeSql](connectors/OneLakeSql.md) 1.0.26 → 1.0.29.
+* **Update**: [Dataflows](connectors/PowerPlatformDataflows.md) 3.1.35 → 3.1.36.
+* **Update**: [Vena](connectors/Vena.md) 1.1.1 → 1.2.0.
+* **Update**: [Warehouse](connectors/Warehouse.md) 1.2.48 → 1.2.49.
+
 ## 2026-11-30
 
 * **Verification**: Checked the connector archive; no package version changes.

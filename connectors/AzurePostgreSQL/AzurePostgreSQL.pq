@@ -1,5 +1,5 @@
 // Connector that mocks PostgreSQL
-[Version = "1.3.2"]
+[Version = "1.3.3"]
 section AzurePostgreSQL;
 
 AzurePostgresResourceRecord = [
@@ -17,6 +17,29 @@ AzurePostgresResource = Record.FieldOrDefault(
 );
 
 ResourcePathSeparator = ";";
+
+AzurePostgresEndpointSuffixes = [
+    global = ".postgres.database.azure.com",
+    germany = ".postgres.database.cloudapi.de",
+    gcc = ".postgres.database.usgovcloudapi.net",
+    gcc_high = ".postgres.database.usgovcloudapi.net",
+    gcc_dod = ".postgres.database.usgovcloudapi.net",
+    china = ".postgres.database.chinacloudapi.cn"
+];
+
+IsKnownEndpoint = (resourcePath as text) as logical =>
+    let
+        pathParts = Text.Split(resourcePath, ResourcePathSeparator),
+        serverParts = Text.Split(pathParts{0}, ":"),
+        host = serverParts{0},
+        cloud = Environment.FeatureSwitch("Cloud", DefaultCloud),
+        suffix = Record.FieldOrDefault(AzurePostgresEndpointSuffixes, cloud, null)
+    in
+        List.Count(pathParts) = 2 and Text.Trim(pathParts{1}) <> ""
+            and suffix <> null and List.Count(serverParts) <= 2
+            and not Text.Contains(pathParts{0}, ",")
+            and Text.Select(host, {"a".."z", "A".."Z", "0".."9", "-", "."}) = host
+            and Text.EndsWith(host, suffix, Comparer.OrdinalIgnoreCase);
 
 [DataSource.Kind = "AzurePostgreSQL", Publish = "AzurePostgreSQL.Publish"]
 shared AzurePostgreSQL.Database = Value.ReplaceType(AzurePostgreSQL.DatabaseImpl, AzurePostgreSQLDataBaseType);
@@ -148,6 +171,7 @@ AzurePostgreSQL = [
     MakeResourcePath = MakeResourcePath,
     ParseResourcePath = ParseResourcePath,
     TestConnection = (resourcePath) => {"AzurePostgreSQL.Database"} & ParseResourcePath(resourcePath),
+    IsKnownEndpoint = IsKnownEndpoint,
     Authentication = [
         // Key = [],
         UsernamePassword = [],

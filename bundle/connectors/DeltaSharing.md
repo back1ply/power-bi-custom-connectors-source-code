@@ -4,7 +4,7 @@ title: Delta Sharing
 description: Import Data from Delta Sharing Server
 tags: [key, oauth]
 x-pqkb-publisher: Databricks
-x-pqkb-version: 1.1.4
+x-pqkb-version: 1.1.5
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq
@@ -12,19 +12,19 @@ sources:
 - id: file-2
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/Table.ToNavigationTable.pqm
   title: Table.ToNavigationTable.pqm
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/DeltaSharing/1.1.4/DeltaSharing_1.1.4.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/DeltaSharing/1.1.5/DeltaSharing_1.1.5.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Databricks | 1.1.4 | Key, OAuth |
+| Databricks | 1.1.5 | Key, OAuth |
 
 # Source files
 
@@ -46,7 +46,7 @@ Microsoft's published certification rules, checked by reading this version's sou
 | Have icons. | SHOULD | Pass | Publish record sets icons. [DeltaSharing.pq line 216](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L216) |
 | Provide a navigation table. | SHOULD | Pass | Builds a navigation table. [DeltaSharing.pq line 296](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L296) |
 | Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [DeltaSharing.pq line 36](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L36) |
-| Send credentials only over HTTPS. | SECURITY | Pass | Validates the https scheme. [DeltaSharing.pq line 587](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L587) |
+| Send credentials only over HTTPS. | SECURITY | Pass | Validates the https scheme. [DeltaSharing.pq line 592](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L592) |
 | Pass credentials in a GET query only through CredentialQueryString. | SECURITY | Pass | No credential in a Query record. |
 | Gate tracing behind a flag that is off at submission. | SECURITY | N/A | No Diagnostics tracing. |
-| Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [DeltaSharing.pq line 595](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L595) |
+| Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [DeltaSharing.pq line 600](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/DeltaSharing/DeltaSharing.pq#L600) |

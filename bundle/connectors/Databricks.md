@@ -4,7 +4,7 @@ title: Azure Databricks
 description: Import data from Azure Databricks
 tags: [aad, key, oauth, usernamepassword]
 x-pqkb-publisher: Databricks
-x-pqkb-version: 2.0.34
+x-pqkb-version: 2.0.39
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/AdvancedOptions.pqm
@@ -24,19 +24,19 @@ sources:
 - id: file-6
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/QueryTagsHelper.pqm
   title: QueryTagsHelper.pqm
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Databricks/2.0.34/Databricks_2.0.34.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Databricks/2.0.39/Databricks_2.0.39.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Databricks | 2.0.34 | Aad, Key, OAuth, UsernamePassword |
+| Databricks | 2.0.39 | Aad, Key, OAuth, UsernamePassword |
 
 # Source files
 
@@ -55,14 +55,14 @@ Microsoft's published certification rules, checked by reading this version's sou
 | --- | --- | --- | --- |
 | Use section document format. | MUST | Pass | Section document. [Databricks.pq line 2](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L2) |
 | Contain a version header above the section document. | MUST | Pass | Version header present. [Databricks.pq line 1](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L1) |
-| Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [Databricks.pq line 49](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L49) |
-| Have a TestConnection handler. | MUST | Pass | TestConnection defined for Databricks, DatabricksMultiCloud. [Databricks.pq line 873](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L873) |
-| Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: Databricks.Catalogs, Databricks.Contents, Databricks.Query, DatabricksMultiCloud.Catalogs, DatabricksMultiCloud.Query. [Databricks.pq line 21](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L21) |
+| Provide function documentation metadata. | MUST | Pass | Documentation metadata present. [Databricks.pq line 51](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L51) |
+| Have a TestConnection handler. | MUST | Pass | TestConnection defined for Databricks, DatabricksMultiCloud. [Databricks.pq line 967](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L967) |
+| Name shared functions DataSourceKind.FunctionName, without 'Power BI', 'Connector', or 'API'. | MUST | Pass | Shared functions: Databricks.Catalogs, Databricks.Contents, Databricks.Query, DatabricksMultiCloud.Catalogs, DatabricksMultiCloud.Query. [Databricks.pq line 23](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L23) |
 | Set the Beta flag to true on the initial release. | MUST | Info | No Beta flag in the Publish record. |
-| Have icons. | SHOULD | Pass | Publish record sets icons. [Databricks.pq line 996](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L996) |
-| Provide a navigation table. | SHOULD | Pass | Builds a navigation table. [Databricks.pq line 1604](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L1604) |
+| Have icons. | SHOULD | Pass | Publish record sets icons. [Databricks.pq line 1101](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L1101) |
+| Provide a navigation table. | SHOULD | Pass | Builds a navigation table. [Databricks.pq line 255](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L255) |
 | Place UI strings in resources.resx. | SHOULD | Pass | Uses Extension.LoadString. [AdvancedOptions.pqm line 28](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/AdvancedOptions.pqm#L28) |
-| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [Databricks.pq line 283](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L283) |
+| Send credentials only over HTTPS. | SECURITY | Review | Credentials used; no explicit https check found. [Databricks.pq line 382](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L382) |
 | Pass credentials in a GET query only through CredentialQueryString. | SECURITY | Pass | No credential in a Query record. |
-| Gate tracing behind a flag that is off at submission. | SECURITY | Review | Tracing without a recognised flag. [Databricks.pq line 164](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L164) |
-| Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [Databricks.pq line 2033](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L2033) |
+| Gate tracing behind a flag that is off at submission. | SECURITY | Review | Tracing without a recognised flag. [Databricks.pq line 166](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L166) |
+| Never evaluate user-provided or fetched expressions. | SECURITY | Pass | Only the module loader evaluates packaged files. [Databricks.pq line 2135](https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/Databricks/Databricks.pq#L2135) |

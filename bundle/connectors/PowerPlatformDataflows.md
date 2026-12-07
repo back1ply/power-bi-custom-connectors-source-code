@@ -4,7 +4,7 @@ title: Dataflows
 description: Import data from a dataflow
 tags: [aad]
 x-pqkb-publisher: Microsoft
-x-pqkb-version: 3.1.35
+x-pqkb-version: 3.1.36
 sources:
 - id: file-1
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/PowerPlatformDataflows/Cdsa.Workspace.pqm
@@ -33,19 +33,19 @@ sources:
 - id: file-9
   resource: https://github.com/back1ply/power-bi-custom-connectors-source-code/blob/main/connectors/PowerPlatformDataflows/Workspace.PrivateLink.pqm
   title: Workspace.PrivateLink.pqm
-resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/PowerPlatformDataflows/3.1.35/PowerPlatformDataflows_3.1.35.pqx
+resource: https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/PowerPlatformDataflows/3.1.36/PowerPlatformDataflows_3.1.36.pqx
 generated:
   by: process:pqkb-build
-  at: '2026-11-27T12:12:40Z'
+  at: '2026-12-07T13:50:57Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-07T13:50:57Z'
+stale_after: '2026-12-21T13:50:57Z'
 ---
 
 | Publisher | Version | Authentication |
 | --- | --- | --- |
-| Microsoft | 3.1.35 | Aad |
+| Microsoft | 3.1.36 | Aad |
 
 # Source files
 

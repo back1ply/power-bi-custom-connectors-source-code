@@ -1,4 +1,4 @@
-[Version="2.0.34"]
+[Version="2.0.39"]
 section Databricks;
 
 TrustedAadDomains = {".azuredatabricks.net", ".databricks.azure.cn", ".databricks.azure.us"};
@@ -13,8 +13,10 @@ DriverName = "Simba Spark ODBC Driver";
 
 // For boolean feature flags
 Value.ConvertToLogical = (v) => v <> null and v <> "" and Logical.From(v);
-UseAdbcByDefault = Value.ConvertToLogical(Environment.FeatureSwitch("TenantSetting_UseAdbcByDefault", false));
-CancelAdbcQueryExplicitly = Value.ConvertToLogical(Environment.FeatureSwitch("MashupFlight_EnableAdbcSoftCancelDatabricks", false));
+UseAdbcByDefault = Logical.From(Environment.FeatureSwitch("TenantSetting_UseAdbcByDefault", null));
+EnableDatabricksAdbcByDefault = Value.ConvertToLogical(Environment.FeatureSwitch("MashupFlight_EnableDatabricksAdbcByDefault", false));
+EnableDatabricksAdbcServiceFallback = Value.ConvertToLogical(Environment.FeatureSwitch("MashupFlight_EnableDatabricksAdbcServiceFallback", false));
+DisableDatabricksOdbcDriverInService = Value.ConvertToLogical(Environment.FeatureSwitch("MashupFlight_DisableDatabricksOdbcDriverInService", false));
 
 NewImplementationGUID = "d28f8efe-7b5c-4957-8388-7e58263db5ea";
 
@@ -175,15 +177,14 @@ DatabricksCatalogsImpl = (host as text, httpPath as text, optional options as re
         // Only apply RenameSparkCatalog for ODBC -- ADBC handles the rename inside GetDatabases.
         // Also skip when a default schema is provided (we get tables directly, not catalogs).
         implementation = optionsRecord[Implementation]?,
-        useAdbc = if implementation = "1.0" then false 
-            else ((implementation = "2.0" or UseAdbcByDefault or implementation = NewImplementationGUID)),
+        useAdbc = UseAdbcImplementation(implementation),
         hasDefaultSchema = optionsRecord[Database]? <> null,
         catalogsWithRenamedSpark = if hasDefaultSchema or useAdbc then
             catalogs
         else
             RenameSparkCatalog(catalogs)
     in
-        catalogsWithRenamedSpark;
+        DatabricksWithTestConnection(() => catalogsWithRenamedSpark, host, httpPath, finalOptions);
 
 DatabricksLegacyImpl = (host as text, httpPath as text, optional options as record) as table =>
     let
@@ -212,7 +213,100 @@ DatabricksLegacyImpl = (host as text, httpPath as text, optional options as reco
             finalOptions
         )
     in
-        DatabricksFunction(host, httpPath, tracedOptions);
+        DatabricksWithTestConnection(() => DatabricksFunction(host, httpPath, tracedOptions), host, httpPath, finalOptions);
+
+DatabricksWithTestConnection = (getSource as function, host as text, httpPath as text, options as record) as table =>
+    let
+        source = getSource(),
+        implementation = options[Implementation]?,
+        useAdbc = UseAdbcImplementation(implementation),
+        validatedOptions = ValidateAdvancedOptions(options)
+    in
+        // Keep ODBC initialization and the legacy catalog rename out of validation.
+        Table.View(null, [
+            GetType = () => GetRootNavigationType(useAdbc, validatedOptions),
+            GetRows = () => source,
+            OnSelectRows = (selector) => Table.SelectRows(source, selector),
+            OnNativeQuery = (query, parameters, nativeOptions) =>
+                try Value.NativeQuery(source, query, parameters, nativeOptions) catch (e) => error Table.ViewError(e),
+            OnNativeStatement = (query, parameters, nativeOptions) =>
+                try ValueAction.NativeStatement(source, query, parameters, nativeOptions) catch (e) => error Table.ViewError(e),
+            OnTestConnection = () => TestDatabricksConnection(host, httpPath, options, useAdbc),
+            ThrowFoldingFailures = false
+        ]);
+
+GetRootNavigationType = (useAdbc, validatedOptions) =>
+    let
+        dataType = type table meta [
+            NavigationTable.ItemKind = "Table",
+            Preview.Delay = "Table",
+            NavigationTable.IsLeaf = true
+        ],
+        flatOdbcType = type table [
+            Name = text,
+            Item = text,
+            Schema = nullable text,
+            Catalog = nullable text,
+            Description = nullable text,
+            Data = dataType,
+            Kind = text
+        ],
+        withKeys = Type.ReplaceTableKeys(flatOdbcType, {[Columns = {"Item", "Schema", "Catalog"}, Primary = true]}) meta [
+            NavigationTable.NameColumn = "Name",
+            NavigationTable.DataColumn = "Data",
+            NavigationTable.KindColumn = "Kind"
+        ]
+    in
+        if validatedOptions[Database]? = null then MakeNavTableType(false)
+        else if useAdbc then MakeNavTableTypeWithExtendedMetadata(true)
+        else withKeys;
+
+UseAdbcImplementation = (implementation) =>
+    if implementation <> null then implementation = "2.0" or implementation = NewImplementationGUID
+    // Require both tenant opt-in and connector rollout enrollment.
+    else if UseAdbcByDefault = true and EnableDatabricksAdbcByDefault then true
+    // If the tenant setting is not supplied, use the separate default flight.
+    else if UseAdbcByDefault = null and EnableDatabricksAdbcServiceFallback then true
+    else false;
+
+RequireEnabledDriver = (useAdbc as logical) as logical =>
+    if not useAdbc and DisableDatabricksOdbcDriverInService then
+        error Error.Record("DataSource.Error", Extension.LoadString("OdbcDriverDisabled"), [Implementation = "1.0"])
+    else useAdbc;
+
+TestDatabricksConnection = (host, httpPath, options, useAdbc) =>
+    let
+        isSpecialWarehouse = IsSpecialWarehousePath(httpPath),
+        testImplementation = if RequireEnabledDriver(isSpecialWarehouse or useAdbc) then "2.0" else "1.0",
+        testOptions =
+            if isSpecialWarehouse then options & [Implementation = "2.0", Protocol = "rest"]
+            else options,
+        source =
+            if testImplementation = "2.0" then DatabricksAdbc(host, httpPath, testOptions)
+            else DatabricksODBC(host, httpPath, testOptions)
+    in
+        Diagnostics.Trace(
+            TraceLevel.Information,
+            [
+                Name = "Databricks/TestConnection",
+                Data = [],
+                SafeData = [
+                    Implementation = options[Implementation]?,
+                    TestImplementation = testImplementation,
+                    UseAdbcByDefault = UseAdbcByDefault,
+                    EnableAdbcByDefault = EnableDatabricksAdbcByDefault,
+                    EnableAdbcServiceFallback = EnableDatabricksAdbcServiceFallback,
+                    DisableOdbcDriver = DisableDatabricksOdbcDriverInService,
+                    Protocol = testOptions[Protocol]?,
+                    DriverType = if testImplementation = "2.0" then "ADBC" else "ODBC"
+                ]
+            ],
+            () => DataSource.TestConnection(source),
+            true
+        );
+
+DataSource.TestConnection = try #shared[DataSource.TestConnection] otherwise (table) =>
+    error Error.Record("Expression.Error", "The DataSource.TestConnection function is not available in this environment");
 
 DatabricksQueryImpl = (host as text, httpPath as text, optional options as record) as function =>
     let
@@ -256,11 +350,9 @@ DatabricksQueryImpl = (host as text, httpPath as text, optional options as recor
 
 DatabricksFunction = (host as text, httpPath as text, options as record, optional sqlQuery as text) as table =>
  let
-        //Default to ADBC for now
         implementation = options[Implementation]?,
 
-        useAdbc = if implementation = "1.0" then false 
-            else (implementation = "2.0" or UseAdbcByDefault),
+        useAdbc = RequireEnabledDriver(UseAdbcImplementation(implementation)),
         
         // Centralized query wrapping - wrap for both ODBC and ADBC
         wrappedSqlQuery = if sqlQuery = null then null else SafeWrapQuery(sqlQuery, options),
@@ -273,7 +365,14 @@ DatabricksFunction = (host as text, httpPath as text, options as record, optiona
             TraceLevel.Information, [
                 Name = "Databricks/Implementation",
                 Data = [],
-                SafeData = [Implementation = implementation, UseAdbcByDefault = UseAdbcByDefault, DriverType = driverType]
+                SafeData = [
+                    Implementation = implementation,
+                    UseAdbcByDefault = UseAdbcByDefault,
+                    EnableAdbcByDefault = EnableDatabricksAdbcByDefault,
+                    EnableAdbcServiceFallback = EnableDatabricksAdbcServiceFallback,
+                    DisableOdbcDriver = DisableDatabricksOdbcDriverInService,
+                    DriverType = driverType
+                ]
             ],
             databricksFn(host, httpPath, options, wrappedSqlQuery)
         );
@@ -619,7 +718,7 @@ SafeWrapQuery = (query as text, options as record, optional limit as number) =>
         // Only use DetectQueryType for ADBC
         // ODBC doesn't support stored procedures, so always wrap
         implementation = options[Implementation]?,
-        isADBC = if implementation = "1.0" then false else (implementation = "2.0" or implementation = NewImplementationGUID or UseAdbcByDefault),
+        isADBC = UseAdbcImplementation(implementation),
 
         wrappedQuery =
             if isADBC then
@@ -844,30 +943,25 @@ IsSpecialWarehouse = (warehouseIdHex as text) as logical =>
         and normalized >= "0000000000000002"
         and normalized <= "0000000005f5e100";
 
-// Builds the descriptor returned by TestConnection. The warehouse id is
-// extracted from either the /sql/1.0/warehouses/ or the /sql/1.0/endpoints/
-// http path form. For warehouses in the special ADBC + SEA routing range
-// (id in [2, 100_000_000]), appends [Implementation = "2.0", Protocol = "rest"]
-// so Service / gateway refresh routes those warehouses through ADBC + SEA.
-BuildTestConnectionResult = (functionName as text, dataSourcePath as text) as list =>
+IsSpecialWarehousePath = (httpPath as text) as logical =>
     let
-        json = Json.Document(dataSourcePath),
-        Host = json[host],
-        HTTPPath = json[httpPath],
         WarehousePrefix = "/sql/1.0/warehouses/",
         EndpointPrefix = "/sql/1.0/endpoints/",
         WarehouseId =
-            if Text.StartsWith(HTTPPath, WarehousePrefix)
-            then Text.Range(HTTPPath, Text.Length(WarehousePrefix))
-            else if Text.StartsWith(HTTPPath, EndpointPrefix)
-            then Text.Range(HTTPPath, Text.Length(EndpointPrefix))
-            else "",
-        isSpecialWarehouse = IsSpecialWarehouse(WarehouseId)
+            if Text.StartsWith(httpPath, WarehousePrefix)
+            then Text.Range(httpPath, Text.Length(WarehousePrefix))
+            else if Text.StartsWith(httpPath, EndpointPrefix)
+            then Text.Range(httpPath, Text.Length(EndpointPrefix))
+            else ""
     in
-        if isSpecialWarehouse then
-            { functionName, Host, HTTPPath, [Implementation = "2.0", Protocol = "rest"] }
-        else
-            { functionName, Host, HTTPPath };
+        IsSpecialWarehouse(WarehouseId);
+
+// Reconstruct the source only; warehouse and driver routing run in OnTestConnection.
+BuildTestConnectionResult = (functionName as text, dataSourcePath as text) as list =>
+    let
+        json = Json.Document(dataSourcePath)
+    in
+        { functionName, json[host], json[httpPath] };
 
 // Data Source Kind description.
 Databricks = [
@@ -924,6 +1018,17 @@ Databricks = [
         // Needed for use with Power BI Service.
     TestConnection = (dataSourcePath) =>
         BuildTestConnectionResult("Databricks.Contents", dataSourcePath),
+
+    IsKnownEndpoint = (resourcePath as text) as logical =>
+        let
+            parsedPath = try Json.Document(resourcePath) otherwise null,
+            host = if parsedPath is record then parsedPath[host]? else null,
+            httpPath = if parsedPath is record then parsedPath[httpPath]? else null
+        in
+            if host is text and httpPath is text and Text.Trim(httpPath) <> "" and not Text.StartsWith(host, ".") then
+                try IsAzureEndpoint(Text.Lower(host)) otherwise false
+            else
+                false,
 
     DSRHandlers = [
         // {"protocol":"databricks-sql","address":{"host":"hostAddress","path":"sql/path"}}
@@ -1292,17 +1397,12 @@ DatabricksAdbc = (host as text, httpPath as text, options as nullable record, op
         AllStatementProperties = [],
         EnableActivityDiagnostics = Record.FieldOrDefault(options, "EnableActivityDiagnostics", "enabled") = "enabled",
         FinalConnectionString = ConnectionString & CredentialConnectionString & ProtocolProperty & UserQueryTagsConnectionProperty,
-        adbcConnectionOptions =
-            if PlatformVersion >= 157 and CancelAdbcQueryExplicitly then
-                [ConnectionPoolType = 2, CancelQueryExplicitly = true]
-            else
-                [ConnectionPoolType = 2],
+        adbcConnectionOptions = [ConnectionPoolType = 2, CancelQueryExplicitly = true],
         AdbcConnectionOptions = Diagnostics.Trace(
             TraceLevel.Information, [
                 Name = "Databricks/CancelAdbcQueryExplicitly",
                 Data = [],
                 SafeData = [
-                    CancelAdbcQueryExplicitly = CancelAdbcQueryExplicitly,
                     CancelQueryExplicitly = adbcConnectionOptions[CancelQueryExplicitly]?
                 ]
             ],
@@ -1648,6 +1748,7 @@ GetDatabases = (context, dataSource) =>
         withFolding = Table.View(null, [
             GetType = () => MakeNavTableType(isLeaf),
             GetRows = () => withKind,
+            OnTestConnection = () => DataSource.TestConnection(context[ExecuteQuery]("SELECT 1")),
             OnSelectRows = (selector) => FoldNavigationStep(selector, getSchemas, kind),
             ThrowFoldingFailures = false
         ])
@@ -1783,6 +1884,7 @@ GetTablesWithMetadata = (context, schema) =>
         withFolding = Table.View(null, [
             GetType = () => MakeNavTableTypeWithExtendedMetadata(isLeaf),
             GetRows = () => tablesWithColumns,
+            OnTestConnection = () => DataSource.TestConnection(context[ExecuteQuery]("SELECT 1")),
             ThrowFoldingFailures = false
         ])
     in
@@ -2312,6 +2414,23 @@ DatabricksSqlGenerator = () =>
                             [Expression = left, Type = left[Type]]},
                         Type = Duration.Type
                     ]
+                    // date - duration, mirroring the date + duration case in Add. A non-constant duration
+                    // is in milliseconds here, but the default folding divides it by 100ns ticks per day.
+                    else if Type.Is(left[Type], type nullable date) and Type.Is(right[Type], type nullable duration) and not Record.HasFields(ast[Right], "Value")
+                    then
+                        let
+                            days = BinaryOperation(zero,"Subtract",BinaryOperation(right,"Divide",ticksperday)),
+                            day = Literal("day"),
+                            dateAsTimestamp = [
+                                Kind = "Invocation",
+                                Function =  [Kind = "Function", Name="timestampadd"],
+                                Arguments = {[Expression = day, Type = Text.Type],
+                                    [Expression = days, Type = days[Type]],
+                                    [Expression = left, Type = left[Type]]},
+                                Type = datetimeTypeWithFacets
+                            ]
+                        in
+                            CastSqlExpression(dateAsTimestamp, dateTypeWithFacets)
                     else null
                 in
                     result,
@@ -2496,7 +2615,6 @@ DatabricksSqlGenerator = () =>
     one = AdbcConstants[one],
     zero = AdbcConstants[zero],
     nanosecondspersecond = AdbcConstants[nanosecondspersecond],
-    startOfYearDateTime = AdbcConstants[startOfYearDateTime],
 
     ValueFunctionsArgumentsVisitor = (value, precision) =>
             if Type.Is(value[Type], type number) or Type.Is(value[Type], type nullable number) 
@@ -2699,37 +2817,45 @@ DatabricksSqlGenerator = () =>
                 (rowexpr[Right] = ItemExpression.Item and rowexpr[Left][Kind]  = "Constant" and rowexpr[Left][Value]  = null)),
 
     GetListCount = (listvalue) => List.Count(listvalue),    
-    DateStartOfHelper = (args,visitor,datetimepart) =>                                                       
-        let 
-            sqlexprList = List.Transform(args, (c) => visitor(c)),                    
-            totimestamp = CastSqlExpression(startOfYearDateTime, datetimeTypeWithFacets),
-            sqlconstant = Literal(datetimepart),
-            arguments = CreateArguments({sqlconstant,totimestamp,sqlexprList{0}}),
-            timestampdiff = InvocationWithType(arguments,"timestampdiff", int64TypeWithFacets),
-            timestampaddarguments = CreateArguments({sqlconstant,timestampdiff,totimestamp}),
-            timestampadd = InvocationWithType(timestampaddarguments,"timestampadd", datetimeTypeWithFacets),
-            result = if (Type.Is(sqlexprList{0}[Type],type nullable date)) then
-                CastSqlExpression(timestampadd, dateTypeWithFacets)
-                else timestampadd
-         in 
+    // Floors sqlexpr to the start of datetimepart (year/quarter/month/week/day/hour). Uses date_trunc
+    // rather than timestampadd(part, timestampdiff(part, '2000-01-01', x), '2000-01-01'): timestampdiff
+    // truncates toward zero, so that form rounded up for any x before 2000-01-01, and anchored weeks
+    // on Saturday (2000-01-01). Weeks start on Sunday, matching the Date.DayOfWeek mapping.
+    DateTruncHelper = (sqlexpr,datetimepart) =>
+        let
+            datetrunc = (part) => InvocationWithType(
+                {Argument(SqlConstant("AnsiString",part,textTypeWithFacets),textTypeWithFacets), Argument(sqlexpr,sqlexpr[Type])},
+                "date_trunc", datetimeTypeWithFacets),
+            dayofweek = InvocationWithType({Argument(sqlexpr,sqlexpr[Type])},"dayofweek",integerTypeWithFacets),
+            daystosunday = BinaryOperation(one,"Subtract",dayofweek),
+            startofweek = InvocationWithType(CreateArguments({Literal("day"),daystosunday,datetrunc("DAY")}), "timestampadd", datetimeTypeWithFacets),
+            result = if datetimepart = "week" then startofweek
+                else datetrunc(Text.Upper(datetimepart))
+        in
             result,
-    DateEndOfHelper = (args,visitor,datetimepart,dayorsec) =>  
-        let 
-            sqlexprList = List.Transform(args, (c) => visitor(c)),                     
-            totimestamp = InvocationWithType({Argument(startOfYearDateTime,textTypeWithFacets)}, "TO_TIMESTAMP", datetimeTypeWithFacets),
+    DateStartOfHelper = (args,visitor,datetimepart) =>
+        let
+            sqlexprList = List.Transform(args, (c) => visitor(c)),
+            startof = DateTruncHelper(sqlexprList{0},datetimepart),
+            result = if (Type.Is(sqlexprList{0}[Type],type nullable date)) then
+                CastSqlExpression(startof, dateTypeWithFacets)
+                else startof
+         in
+            result,
+    DateEndOfHelper = (args,visitor,datetimepart,dayorsec) =>
+        let
+            sqlexprList = List.Transform(args, (c) => visitor(c)),
             datetimeconstant = Literal(datetimepart),
             dayorsecconstant = Literal(dayorsec),
-            arguments = CreateArguments({datetimeconstant,totimestamp,sqlexprList{0}}),
-            timestampdiff = InvocationWithType(arguments, "timestampdiff", int64TypeWithFacets),
-            timestampdiffplusone = BinaryOperation(timestampdiff,"Add",one),
-            timestampaddarguments = CreateArguments({datetimeconstant,timestampdiffplusone,totimestamp}),
+            startof = DateTruncHelper(sqlexprList{0},datetimepart),
+            timestampaddarguments = CreateArguments({datetimeconstant,one,startof}),
             timestampadd = InvocationWithType(timestampaddarguments, "timestampadd", datetimeTypeWithFacets),
             secondtimestampaddarguments = CreateArguments({dayorsecconstant,minusone,timestampadd}),
             secondtimestampadd = InvocationWithType(secondtimestampaddarguments, "timestampadd",datetimeTypeWithFacets),
             result = if (Type.Is(sqlexprList{0}[Type],type nullable date)) then
                 CastSqlExpression(secondtimestampadd, dateTypeWithFacets)
                 else secondtimestampadd
-         in 
+         in
             result,
     DateAddHelper = (args,visitor,datetimepart) =>  
         let 
@@ -2991,13 +3117,10 @@ DatabricksSqlGenerator = () =>
     
         Time.EndOfHour = (visitor, rowType, groupKeys, ast) =>
             if ast[Kind] = "Invocation" and ast[Function][Kind] = "Constant" and ast[Function][Value] = Time.EndOfHour and  GetListCount(ast[Arguments]) = 1 then 
-                let 
-                    sqlexprList = List.Transform(ast[Arguments], (c) => visitor(c)),                     
-                    totimestamp = InvocationWithType({Argument(startOfYearDateTime,type text)}, "TO_TIMESTAMP", datetimeTypeWithFacets),
-                    arguments = CreateArguments({hour,totimestamp,sqlexprList{0}}),
-                    timestampdiff = InvocationWithType(arguments, "timestampdiff", int64TypeWithFacets),
-                    timestampdiffplusone = BinaryOperation(timestampdiff,"Add",one),
-                    timestampaddarguments = CreateArguments({hour,timestampdiffplusone,totimestamp}),
+                let
+                    sqlexprList = List.Transform(ast[Arguments], (c) => visitor(c)),
+                    startofhour = DateTruncHelper(sqlexprList{0},"hour"),
+                    timestampaddarguments = CreateArguments({hour,one,startofhour}),
                     timestampadd = InvocationWithType(timestampaddarguments, "timestampadd", datetimeTypeWithFacets),
                     secondtimestampaddargs = CreateArguments({millisecond,minusone,timestampadd}),
                     secondtimestampadd = InvocationWithType(secondtimestampaddargs, "timestampadd", datetimeTypeWithFacets)
@@ -3007,15 +3130,10 @@ DatabricksSqlGenerator = () =>
 
         Time.StartOfHour = (visitor, rowType, groupKeys, ast) =>
             if ast[Kind] = "Invocation" and ast[Function][Kind] = "Constant" and ast[Function][Value] = Time.StartOfHour and  GetListCount(ast[Arguments]) = 1 then 
-                let 
-                    sqlexprList = List.Transform(ast[Arguments], (c) => visitor(c)),                     
-                    totimestamp = InvocationWithType({Argument(startOfYearDateTime,type text)}, "TO_TIMESTAMP", datetimeTypeWithFacets),
-                    arguments = CreateArguments({hour,totimestamp,sqlexprList{0}}),
-                    timestampdiff = InvocationWithType(arguments, "timestampdiff", integerTypeWithFacets),
-                    timestampaddarguments = CreateArguments({hour,timestampdiff,totimestamp}),
-                    timestampadd = InvocationWithType(timestampaddarguments, "timestampadd", datetimeTypeWithFacets)
-                 in 
-                    timestampadd
+                let
+                    sqlexprList = List.Transform(ast[Arguments], (c) => visitor(c))
+                 in
+                    DateTruncHelper(sqlexprList{0},"hour")
             else ...,
     
         Byte.From = (visitor, rowType, groupKeys, ast) =>
@@ -3445,7 +3563,6 @@ let
     one = Literal("1"),
     zero = Literal("0"),
     nanosecondspersecond = Literal("1000000000"),
-    startOfYearDateTime = SqlConstant("AnsiString","2000-01-01 00:00:00.000",type text),
     ticksperday = Literal("864000000000"),
     ticksperhour = Literal("36000000000"),
     ticksperminute = Literal("600000000"),
@@ -4048,7 +4165,6 @@ in
             minusone = minusone,
             one = one,
             zero = zero,
-            startOfYearDateTime = startOfYearDateTime,
             ticksperday = ticksperday,
             tickspersecond = tickspersecond,
             ticksperminute = ticksperminute,
