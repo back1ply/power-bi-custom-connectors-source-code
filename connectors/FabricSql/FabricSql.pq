@@ -1,4 +1,4 @@
-[ Version = "1.2.47" ]
+[ Version = "1.2.49" ]
 section FabricSql;
 
 FilterSchemasForHierarchicalNavigation = Utils[Value.ConvertToLogical](Environment.FeatureSwitch("MashupFlight_FilterSchemasForHierarchicalNavigation", false));

@@ -37,9 +37,12 @@ review:
 verified:
   by: claude-code/claude-opus-5-5
   at: '2026-11-25T20:06:22Z'
+stale_after: "2026-12-14T19:40:51Z"
 ---
 
 # Actions and table mutation handlers
+
+**Changed since review:** this page or the source it cites has changed since it was last reviewed. Quoted lines and line numbers may be out of date.
 
 ## Mechanism
 

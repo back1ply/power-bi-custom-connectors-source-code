@@ -1,5 +1,5 @@
 ﻿// This file contains your Data Connector logic.
-[Version = "2.4.0"]
+[Version = "2.4.1"]
 section EduFrame;
 
 client_id = Text.FromBinary(Extension.Contents("client_id"));
@@ -304,6 +304,7 @@ EduFrame.Internals = [
     Fetch = Requests.Fetch,
     PagedList = Requests.PagedList,
     NextLink = Requests[NextLink],
+    Header = Requests[Header],
     ApiUrl = eduframe_api_url
 ];
 

@@ -563,12 +563,13 @@ let
             else if result[ErrorCode]? = "LockConflictException" or result[ErrorCode]? = "LockConflict" then LockConflict(iteration, result[LockingBatchId]?, result[PollWithPublicAPI]?)
             else error Error.Record(
                 Utils[NonPii]("DataSource.Error"),
-                Utils[NonPii](Text.Format(Extension.LoadString("MetadataRefreshError"), {result[ErrorCode], result[StatusCode]})),
+                Utils[NonPii](Extension.LoadString("MetadataRefreshError")),
                 [
                     ErrorCode = Utils[NonPii](result[ErrorCode]),
                     StatusCode = Utils[NonPii](result[StatusCode]),
                     BatchId = result[BatchId]?
-                ]),
+                ],
+                {Utils[NonPii](result[ErrorCode]), Utils[NonPii](result[StatusCode])}),
 
         // 1. Since we encountered a lock conflict, check for any ongoing batch and poll it to completion
         //    As this batch might not be the one associated with the current request, the 'originatedFromLockConflict' flag

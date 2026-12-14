@@ -1,4 +1,4 @@
-[Version="1.0.1"]
+[Version="1.0.2"]
 section Attio;
 
 [DataSource.Kind="Attio", Publish="Attio.Publish"]
@@ -427,7 +427,7 @@ Attio.Collections = [
                     CollectionPath = {"data"},
                     Columns = Record.Field(Attio.Schemas, "getMeetings"),
                     Expansions = Record.Field(Attio.Expansions, "getMeetings"),
-                    Paging = [Style = "cursor", CursorParam = "cursor", CursorField = "nextCursor", CursorLimitParam = "limit"]
+                    Paging = [Style = "cursor", CursorParam = "cursor", CursorField = "pagination.next_cursor", CursorLimitParam = "limit"]
                 ]
             )
         ],
