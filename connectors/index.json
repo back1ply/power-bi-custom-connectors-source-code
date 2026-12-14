@@ -61,6 +61,17 @@
       ]
     },
     {
+      "name": "AmazonS3",
+      "title": "Amazon S3",
+      "description": "",
+      "publisher": "Microsoft",
+      "version": "2.1.55",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AmazonS3/2.1.55/AmazonS3_2.1.55.pqx",
+      "files": [
+        "AmazonS3.pq"
+      ]
+    },
+    {
       "name": "Anaplan",
       "title": "AnaplanConnector",
       "description": "Connect to AnaplanConnectorV2",
@@ -123,8 +134,8 @@
       "title": "Attio",
       "description": "",
       "publisher": "Microsoft",
-      "version": "1.0.1",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Attio/1.0.1/Attio_1.0.1.pqx",
+      "version": "1.0.2",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Attio/1.0.2/Attio_1.0.2.pqx",
       "files": [
         "Attio.pq"
       ]
@@ -224,8 +235,8 @@
       "title": "Azure HorizonDB Database",
       "description": "Import or connect to an Azure HorizonDB Database",
       "publisher": "Microsoft",
-      "version": "1.0.3",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AzureHorizonDB/1.0.3/AzureHorizonDB_1.0.3.pqx",
+      "version": "1.0.4",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AzureHorizonDB/1.0.4/AzureHorizonDB_1.0.4.pqx",
       "files": [
         "AzureHorizonDB.pq"
       ]
@@ -235,8 +246,8 @@
       "title": "Azure Database for PostgreSQL",
       "description": "Connect to Azure Database for PostgreSQL",
       "publisher": "Microsoft",
-      "version": "1.3.2",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AzurePostgreSQL/1.3.2/AzurePostgreSQL_1.3.2.pqx",
+      "version": "1.3.3",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/AzurePostgreSQL/1.3.3/AzurePostgreSQL_1.3.3.pqx",
       "files": [
         "AzurePostgreSQL.pq"
       ]
@@ -282,8 +293,8 @@
       "title": "Bitbucket",
       "description": "",
       "publisher": "Microsoft",
-      "version": "1.0.1",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Bitbucket/1.0.1/Bitbucket_1.0.1.pqx",
+      "version": "1.0.2",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Bitbucket/1.0.2/Bitbucket_1.0.2.pqx",
       "files": [
         "Bitbucket.pq"
       ]
@@ -293,8 +304,8 @@
       "title": "Bitly",
       "description": "",
       "publisher": "Microsoft",
-      "version": "1.0.1",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Bitly/1.0.1/Bitly_1.0.1.pqx",
+      "version": "1.0.2",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Bitly/1.0.2/Bitly_1.0.2.pqx",
       "files": [
         "Bitly.pq"
       ]
@@ -389,8 +400,8 @@
       "title": "Celonis EMS",
       "description": "Connect to Celonis EMS",
       "publisher": "Celonis",
-      "version": "2.2.0",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Celonis/2.2.0/Celonis_2.2.0.pqx",
+      "version": "3.0.1",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Celonis/3.0.1/Celonis_3.0.1.pqx",
       "files": [
         "Celonis.m",
         "Table.ToNavigationTable.pqm"
@@ -516,8 +527,8 @@
       "title": "Azure Databricks",
       "description": "Import data from Azure Databricks",
       "publisher": "Databricks",
-      "version": "2.0.34",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Databricks/2.0.34/Databricks_2.0.34.pqx",
+      "version": "2.0.39",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Databricks/2.0.39/Databricks_2.0.39.pqx",
       "files": [
         "AdvancedOptions.pqm",
         "Databricks.pq",
@@ -555,8 +566,8 @@
       "title": "Delta Sharing",
       "description": "Import Data from Delta Sharing Server",
       "publisher": "Databricks",
-      "version": "1.1.4",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/DeltaSharing/1.1.4/DeltaSharing_1.1.4.pqx",
+      "version": "1.1.5",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/DeltaSharing/1.1.5/DeltaSharing_1.1.5.pqx",
       "files": [
         "DeltaSharing.pq",
         "Table.ToNavigationTable.pqm"
@@ -580,8 +591,8 @@
       "title": "Dremio",
       "description": "Import data from Dremio.",
       "publisher": "Dremio",
-      "version": "3.16.1",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Dremio/3.16.1/Dremio_3.16.1.pqx",
+      "version": "3.16.3",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Dremio/3.16.3/Dremio_3.16.3.pqx",
       "files": [
         "CACerts.pqm",
         "DataTransform.pqm",
@@ -611,8 +622,8 @@
       "title": "Eduframe",
       "description": "",
       "publisher": "Eduframe",
-      "version": "2.4.0",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Eduframe/2.4.0/Eduframe_2.4.0.pqx",
+      "version": "2.4.1",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Eduframe/2.4.1/Eduframe_2.4.1.pqx",
       "files": [
         "EduFrame.pq",
         "Requests.pqm"
@@ -692,8 +703,8 @@
       "title": "SQL database in Fabric",
       "description": "Import data from SQL database items in Fabric",
       "publisher": "Microsoft",
-      "version": "1.2.47",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/FabricSql/1.2.47/FabricSql_1.2.47.pqx",
+      "version": "1.2.49",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/FabricSql/1.2.49/FabricSql_1.2.49.pqx",
       "files": [
         "FabricEnvironment.pqm",
         "FabricSql.pq",
@@ -775,8 +786,8 @@
       "title": "FifteenFive",
       "description": "",
       "publisher": "Microsoft",
-      "version": "1.0.1",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/FifteenFive/1.0.1/FifteenFive_1.0.1.pqx",
+      "version": "1.0.2",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/FifteenFive/1.0.2/FifteenFive_1.0.2.pqx",
       "files": [
         "FifteenFive.pq"
       ]
@@ -1012,8 +1023,8 @@
       "title": "Lakehouse",
       "description": "Import data from a Lakehouse",
       "publisher": "Microsoft",
-      "version": "1.0.267",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/LakeHouse/1.0.267/LakeHouse_1.0.267.pqx",
+      "version": "1.0.273",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/LakeHouse/1.0.273/LakeHouse_1.0.273.pqx",
       "files": [
         "DeltaTableFastCopy.pqm",
         "DualTable.View.pqm",
@@ -1104,6 +1115,28 @@
       ]
     },
     {
+      "name": "MicrosoftGraphCalendar",
+      "title": "Microsoft Outlook Calendar",
+      "description": "Connect to Outlook Calendar calendars",
+      "publisher": "Microsoft",
+      "version": "1.0.2",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/MicrosoftGraphCalendar/1.0.2/MicrosoftGraphCalendar_1.0.2.pqx",
+      "files": [
+        "MicrosoftGraphCalendar.pq"
+      ]
+    },
+    {
+      "name": "MicrosoftGraphMail",
+      "title": "Microsoft Outlook Mail",
+      "description": "Connect to Outlook Mail mail folders",
+      "publisher": "Microsoft",
+      "version": "1.0.12",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/MicrosoftGraphMail/1.0.12/MicrosoftGraphMail_1.0.12.pqx",
+      "files": [
+        "MicrosoftGraphMail.pq"
+      ]
+    },
+    {
       "name": "MicrosoftGraphSecurity",
       "title": "Microsoft Graph Security",
       "description": "Connect to Microsoft Graph Security API",
@@ -1143,8 +1176,8 @@
       "title": "OneLake Files",
       "description": "",
       "publisher": "Microsoft",
-      "version": "1.2.13",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/OneLakeFile/1.2.13/OneLakeFile_1.2.13.pqx",
+      "version": "1.2.19",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/OneLakeFile/1.2.19/OneLakeFile_1.2.19.pqx",
       "files": [
         "OneLakeFile.pq",
         "Table.NavigationTableView.pqm",
@@ -1158,8 +1191,8 @@
       "title": "OneLakeSql",
       "description": "",
       "publisher": "Microsoft",
-      "version": "1.0.26",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/OneLakeSql/1.0.26/OneLakeSql_1.0.26.pqx",
+      "version": "1.0.29",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/OneLakeSql/1.0.29/OneLakeSql_1.0.29.pqx",
       "files": [
         "OneLakeSql.pq",
         "Table.NavigationTableView.pqm",
@@ -1242,8 +1275,8 @@
       "title": "Dataflows",
       "description": "Import data from a dataflow",
       "publisher": "Microsoft",
-      "version": "3.1.35",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/PowerPlatformDataflows/3.1.35/PowerPlatformDataflows_3.1.35.pqx",
+      "version": "3.1.36",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/PowerPlatformDataflows/3.1.36/PowerPlatformDataflows_3.1.36.pqx",
       "files": [
         "Cdsa.Workspace.pqm",
         "Fabric.GetClusterUrl.pqm",
@@ -1602,8 +1635,8 @@
       "title": "Vena",
       "description": "Connect to Vena",
       "publisher": "Vena",
-      "version": "1.1.1",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Vena/1.1.1/Vena_1.1.1.pqx",
+      "version": "1.2.0",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Vena/1.2.0/Vena_1.2.0.pqx",
       "files": [
         "Main.pqm",
         "Utils.pqm",
@@ -1637,8 +1670,8 @@
       "title": "Warehouse",
       "description": "Import Warehouse",
       "publisher": "Microsoft",
-      "version": "1.2.48",
-      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Warehouse/1.2.48/Warehouse_1.2.48.pqx",
+      "version": "1.2.49",
+      "package_url": "https://content.prod.powerquery.microsoft.com/api/certifiedExtensions/Warehouse/1.2.49/Warehouse_1.2.49.pqx",
       "files": [
         "FabricEnvironment.pqm",
         "OutputInterceptor.pqm",

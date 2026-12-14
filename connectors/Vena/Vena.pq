@@ -1,19 +1,27 @@
 ﻿// This file contains the Data Connector logic for the Vena connector
 
 // Version Information for Microsoft certification and easy tracking
-[Version = "1.1.1"]
+[Version = "1.2.0"]
 
 // Connector Metadata
-// Version: 1.1.1
+// Version: 1.2.0
 // Description: This connector retrieves data from Vena, providing access to your data via Power BI.
 
 section Vena;
 
-pbic_version = "1.1.1";  // The version used by the connector internally
-[DataSource.Kind="Vena", Publish="Vena.Publish"]
+pbic_version = "1.2.0";  // The version used by the connector internally
+
+// Vena.Contents is kept for backward compatibility with existing reports.
+// New reports should use Vena.Contents2, which appears in the Get Data dialog.
+[DataSource.Kind="Vena"]
 shared Vena.Contents = Value.ReplaceType(VenaImpl, VenaInputs);
 
-// Defines the inputs the connector expects 
+// Vena.Contents2 is the primary function for new connections.
+// It uses an options record so future parameters can be added without changing the function signature.
+[DataSource.Kind="Vena", Publish="Vena.Publish"]
+shared Vena.Contents2 = Value.ReplaceType(VenaImpl2, VenaInputs2);
+
+// Defines the inputs for the legacy Vena.Contents function
 VenaInputs = type function (
     source as (type text meta [
         Documentation.FieldCaption = "Source Region",
@@ -37,17 +45,63 @@ VenaInputs = type function (
         Documentation.LongDescription = "Vena"
     ];
 
-VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as text) as table =>
+
+// Defines the inputs for the new Vena.Contents2 function.
+// The options record allows adding new parameters in the future without changing the function signature,
+// which avoids Power BI treating the data source as dynamic when the connector is updated.
+VenaInputs2 = type function (
+    source as (type text meta [
+        Documentation.FieldCaption = "Source Region",
+        Documentation.FieldDescription = "To find your region, log into vena.io and view the region listed in the URL. For example, the region in ""https://us2.vena.io"" is us2.",
+        Documentation.SampleValues = { "Enter your region (us1, us2, etc.)" }
+    ]),
+    optional options as (type nullable [
+        optional modelQuery = (type text meta [
+            Documentation.FieldCaption = "Model Query",
+            Documentation.FieldDescription = "MQL Query For Your Hierarchies/Intersections.            " 
+                                            & "Leaving This Field Blank Will Retrieve All Members And Intersections.",
+            Documentation.SampleValues = { "dimension(...)" }
+        ]),
+        optional apiVersion = (type text meta [
+            Documentation.FieldCaption = "Endpoint version",
+            Documentation.FieldDescription = "The format you want to pull Vena data in.  V2 now includes operators.",
+            Documentation.AllowedValues = { "v1", "v2" },
+            Documentation.SampleValues = { "Select an endpoint version" }
+        ]),
+        optional includeTextIntersections = (type text meta [
+            Documentation.FieldCaption = "Include Text Intersections",
+            Documentation.FieldDescription = "Selecting Include adds two new columns to the table: Text Values and Value Type.",
+            Documentation.AllowedValues = { "Include", "Exclude" },
+            Documentation.SampleValues = { "Select an option" }
+        ])          
+    
+    ] meta [
+        Documentation.FieldCaption = "Options",
+        Documentation.FieldDescription = "Optional configuration record. Supported fields: modelQuery (text), apiVersion (text: v1/v2), includeTextIntersections (text: Include/Exclude)."
+    ]))
+    as table meta [
+        Documentation.Name = "Vena " & pbic_version,
+        Documentation.LongDescription = "Vena"
+    ];
+
+VenaImpl2 = (source as text, optional options as record) as table =>
     let
-        
-        normalizedSource = 
-            if Text.StartsWith(source, "http", Comparer.OrdinalIgnoreCase) then 
-                source 
-            else 
-                // Remove space and build normalizedSource
+        GetOption = (fieldName as text) as any =>
+            if options = null then null
+            else if Record.HasFields(options, fieldName) then Record.Field(options, fieldName)
+            else null,
+
+        modelQuery = GetOption("modelQuery"),
+        apiVersionRaw = GetOption("apiVersion"),
+        includeTextIntersectionsRaw = GetOption("includeTextIntersections"),
+
+        normalizedSource =
+            if Text.StartsWith(source, "http", Comparer.OrdinalIgnoreCase) then
+                source
+            else
                 "https://" & Text.Remove(source, {" "}) & ".vena.io",
 
-        VenaBasic = 
+        VenaBasic =
         let
             Credentials = Extension.CurrentCredential(),
             apiUser = Credentials[Username],
@@ -56,9 +110,9 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
         in
             "Basic " & b64,
 
+        apiVersion = if apiVersionRaw = "v1" or apiVersionRaw = "v2" then apiVersionRaw else "",
+        showTextIntersections = includeTextIntersectionsRaw = "Include",
 
-        apiVersion = if Value.Equals(apiVersion, null) then "" else apiVersion,
-        
         CodeDTO = CodeDTO.Fetch(),
         Main = Expression.Evaluate(CodeDTO[Main.pqm], #shared),
         Utils = Expression.Evaluate(CodeDTO[Utils.pqm], #shared),
@@ -70,7 +124,7 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
                 originalString = Credentials[Username],
                 splitString = Text.Split(originalString, "."),
                 delimiterCount = List.Count(splitString) - 1,
-                extractedString = 
+                extractedString =
                     if delimiterCount = 0 then
                         // Case where there's no delimiter
                         originalString
@@ -80,8 +134,6 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
                         List.Last(splitString)
             in
                 extractedString,
-
-            splitNameParam = "insights_export-api_pbi-connector",    // split name
 
             // Get the Split Auth token from the splitConfig API
             authToken =
@@ -93,7 +145,7 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
 
                     response = try Web.Contents(splitConfigURL, [Headers = headers, IsRetry = true]) otherwise null,
 
-                    token = 
+                    token =
                         if response = null then
                             ""
                         else
@@ -113,25 +165,30 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
                 Authorization = authToken
             ],
 
-            // Make the API GET request with error handling to fetch the treatment
-            // (Use RelativePath, Query, and CredentialQuery to avoid logging PII)
-            response = try Web.Contents(
-                normalizedSource,
-                [
-                    Headers = headers,
-                    RelativePath = "/split-evaluator/client/get-treatment-with-config",
-                    Query = [
-                        #"split-name" = splitNameParam
-                    ],
-                    CredentialQuery = [
-                        key = keyParam
-                    ],
-                    IsRetry = true
-                ]
-            ) otherwise null,
+            // Helper to call the Split evaluator for a given flag
+            SplitEvaluatorClient.GetTreatmentWithConfig = (splitFlag as text) =>
+            let
+                response = try Web.Contents(
+                    normalizedSource,
+                    [
+                        Headers = headers,
+                        RelativePath = "/split-evaluator/client/get-treatment-with-config",
+                        Query = [
+                            #"split-name" = splitFlag
+                        ],
+                        CredentialQuery = [
+                            key = keyParam
+                        ],
+                        IsRetry = true
+                    ]
+                ) otherwise null
+            in
+                response,
 
-            // Check if the response is null due to a connection issue
-            defaultPageSize = "120000", // default page size for paginated export API
+            splitNameParam = "insights_export-api_pbi-connector",
+            response = SplitEvaluatorClient.GetTreatmentWithConfig(splitNameParam),
+
+            defaultPageSize = "120000",
             splitResult =
                 if response = null then
                     [ ConfigType = "streaming", PageSize = defaultPageSize ]
@@ -154,7 +211,7 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
                                     in
                                         if Value.Is(pageSize, type number) then
                                             [ ConfigType = configType, PageSize = pageSize ]
-                                        else 
+                                        else
                                             [ ConfigType = configType, PageSize = defaultPageSize ]
                                 else
                                     [ ConfigType = "streaming", PageSize = defaultPageSize ]
@@ -167,21 +224,7 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
 
             // Check if operational tables should be shown
             opTableSplitName = "insights_op-table-in-pbi-desktop",
-            opTableResponse = try Web.Contents(
-                normalizedSource,
-                [
-                    Headers = headers,
-                    RelativePath = "/split-evaluator/client/get-treatment-with-config",
-                    Query = [
-                        #"split-name" = opTableSplitName
-                    ],
-                    CredentialQuery = [
-                        key = keyParam
-                    ],
-                    IsRetry = true
-                ]
-            ) otherwise null,
-
+            opTableResponse = SplitEvaluatorClient.GetTreatmentWithConfig(opTableSplitName),
             showOperationalTables =
                 if opTableResponse = null then
                     false
@@ -192,12 +235,18 @@ VenaImpl = (source as text, optional modelQuery as text,optional apiVersion as t
                             parsedResponse = Json.Document(responseText),
                             treatment = try parsedResponse[treatment] otherwise "off"
                         in
-                            treatment = "on"
+                            treatment = "on" // Also compares the treatment value to "on" and returns true if they are equal
                     otherwise false
         in
-            Main(normalizedSource, VenaBasic, Utils, pbic_version, apiVersion, configType, pageSize, showOperationalTables, modelQuery)
+            Main(normalizedSource, VenaBasic, Utils, pbic_version, apiVersion, configType, pageSize, showOperationalTables, showTextIntersections, modelQuery)
     in
         result;
+
+VenaImpl = (source as text, optional modelQuery as text, optional apiVersion as text) as table =>
+    VenaImpl2(source, [
+        modelQuery = modelQuery,
+        apiVersion = apiVersion
+    ]);
 
 
 CodeDTO.Fetch = () => [
@@ -212,7 +261,7 @@ Vena = [
         json = Json.Document(dataSourcePath),
         source = json[source]
     in
-        {"Vena.Contents", source},
+        {"Vena.Contents2", source},
 
     Authentication = [
         UsernamePassword = [
