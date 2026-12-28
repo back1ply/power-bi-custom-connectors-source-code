@@ -99,4 +99,4 @@ Does it write data back to the source? `none` 131, `table-view-mutations` 2
 
 ## Not profiled
 
-No profile yet (too large for the model, or rejected): [Fhir](../connectors/Fhir.md), [SiteImprove](../connectors/SiteImprove.md).
+No profile yet (too large for the model, or rejected): [AmazonS3](../connectors/AmazonS3.md), [Fhir](../connectors/Fhir.md), [MicrosoftGraphCalendar](../connectors/MicrosoftGraphCalendar.md), [MicrosoftGraphMail](../connectors/MicrosoftGraphMail.md), [SiteImprove](../connectors/SiteImprove.md).

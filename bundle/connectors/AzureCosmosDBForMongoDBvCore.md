@@ -30,8 +30,8 @@ generated:
   at: '2026-11-27T12:12:40Z'
 verified:
   by: process:pqkb-refresh
-  at: '2026-11-30T14:00:20Z'
-stale_after: '2026-12-14T14:00:20Z'
+  at: '2026-12-28T11:54:31Z'
+stale_after: '2027-01-11T11:54:31Z'
 ---
 
 | Publisher | Version | Authentication |

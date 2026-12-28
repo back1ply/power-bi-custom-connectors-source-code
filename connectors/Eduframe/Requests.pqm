@@ -21,7 +21,7 @@ let
                     result = http(url, options),
                     status = Value.Metadata(result)[Response.Status]
                 in
-                    if status = 429 then null meta [RetryAfter=Value.Metadata(result)[Headers][#"Retry-After"]?] else result,
+                    if status = 429 then null meta [RetryAfter=GetHeader(result, "Retry-After")] else result,
 
 
     // Manually set authorization header in case we're using an access token, otherwise Power BI will handle the Authorization header.
@@ -49,6 +49,13 @@ let
             in
                 current meta [Next=link]),
 
+    GetHeader = (response, name as text) =>
+        let
+            headers = Record.ToTable(Value.Metadata(response)[Headers]),
+            matches = Table.SelectRows(headers, each Comparer.Equals(Comparer.OrdinalIgnoreCase, [Name], name))
+        in
+            List.First(matches[Value]),
+
     // This function returns an absolute URL to the next page of data.
     //
     // The 'response' parameter typically contains the result of the call to Web.Contents.
@@ -59,7 +66,7 @@ let
     GetNextLink = (response, optional request) =>
         let
             // extract the "Link" header if it exists
-            link = Value.Metadata(response)[Headers][#"Link"]?,
+            link = GetHeader(response, "Link"),
             links = Text.Split(link, ","),
             splitLinks = List.Transform(links, each Text.Split(Text.Trim(_), ";")),
             next = List.Select(splitLinks, each Text.Trim(_{1}) = "rel=""next"""),
@@ -96,4 +103,4 @@ let
                 (state) => state{1})
         in
             List.Last(list)
-in  [PagedList = Eduframe.PagedRecords, Fetch = Eduframe.Request, NextLink = GetNextLink]
+in  [PagedList = Eduframe.PagedRecords, Fetch = Eduframe.Request, NextLink = GetNextLink, Header = GetHeader]

@@ -1,4 +1,4 @@
-[ Version = "1.2.48" ]
+[ Version = "1.2.51" ]
 section Warehouse;
 
 Extension.LoadFunction = (name as text, optional additionalContext as nullable record) =>

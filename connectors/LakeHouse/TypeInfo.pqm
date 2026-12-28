@@ -4,7 +4,14 @@ let
     GetTimeLiteral = (value as time) => Time.ToText(value, [Format = "HH:mm:ss.fffffff"]),
     GetDateLiteral = (value as date) => Date.ToText(value, [Format = "yyyy-MM-dd"]),    GetDateTimeLiteral = (value as datetime) as text =>
         DateTime.ToText(value, [Format = "yyyy-MM-dd HH:mm:ss.fffffff"]),
-    GetStringLiteral = (value as text) as text => Text.Combine({"'",Text.Replace(value, "'", "\'"),"'"}),
+    GetStringLiteral = (value as text) as text =>
+        let
+            escapedBackslashes = Text.Replace(value, "\", "\\"),
+            escapedQuotes = Text.Replace(escapedBackslashes, "'", "\'"),
+            // Avoid a C API NUL terminator without consuming following octal digits.
+            escapedNulls = Text.Replace(escapedQuotes, "#(0000)", "\000")
+        in
+            "'" & escapedNulls & "'",
     TypeInfo = Table.FromRecords({
         [Name = "STRING",    SqlType = -9, Type = Text.Type,     Unsigned = false, ColumnSize = 255,   GetLiteral = GetStringLiteral,   Searchable = 3, NumberPrecisionRadix = null, LiteralPrefix = "'",  LiteralSuffix = "'"],
         [Name = "VARCHAR",   SqlType = -9, Type = Text.Type,     Unsigned = false, ColumnSize = 255,   GetLiteral = GetStringLiteral,   Searchable = 3, NumberPrecisionRadix = null, LiteralPrefix = "'",  LiteralSuffix = "'"],
