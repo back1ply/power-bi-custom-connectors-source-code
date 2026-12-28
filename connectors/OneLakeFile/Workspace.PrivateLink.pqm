@@ -9,6 +9,7 @@
     3. This base URL is passed around for all downstream connector calls.
     4. For GC based scenarios, GetPrivateLinkS2SHeader builds the required service-to-service headers
        when a ServiceAccessToken is available. Callers pass those headers to Web.JsonContents.
+    Required resource strings: UrlParseError, InvalidSourceAccessContext.
 **/
 let            
     Utils = try #shared[Utils] otherwise 
@@ -71,12 +72,12 @@ let
         in
             isPLFormattedBaseUrl,
             
-    GenerateS2SAccessContextHeaderValue = (workspaceId as text, tenantId as text) as text =>
+    GenerateS2SAccessContextHeaderValue = (workspaceId as text, tenantId as text, optional realmId as nullable text) as text =>
         let
             headerValue = [
                 #"WorkspaceId" = workspaceId,
                 #"TenantId" = tenantId
-            ],
+            ] & (if realmId = null then [] else [RealmId = realmId]),
             base64HeaderValue = Binary.ToText(Json.FromValue(headerValue), BinaryEncoding.Base64)
         in
             base64HeaderValue,
@@ -122,13 +123,53 @@ let
                 workspacePLUrl
             else baseUrl,
 
-    GetPrivateLinkS2SHeader = (workspaceId as text, optional tenantId as nullable text) =>
+    GetSourceAccessContext = (credential as record) as nullable record =>
+        let
+            sourceProperties = Record.SelectFields(credential[Properties]? ?? [],
+                {"SourceTenantId", "SourceWorkspaceId", "SourceRealmId"}, MissingField.Ignore),
+            tenantId = sourceProperties[SourceTenantId]?,
+            workspaceId = sourceProperties[SourceWorkspaceId]?,
+            realmId = sourceProperties[SourceRealmId]?
+        in
+            if Record.FieldCount(sourceProperties) = 0 then null
+            else [TenantId = tenantId, WorkspaceId = workspaceId, RealmId = realmId],
+
+    GetSourcePrivateLinkS2SHeader = () as record =>
+        let
+            credential = Extension.CurrentCredential(),
+            serviceAccessToken = credential[Properties]?[ServiceAccessToken]?,
+            sourceContext = GetSourceAccessContext(credential),
+            IsNonEmptyText = (value) => value is text and Text.Trim(value) <> "",
+            validSource = IsNonEmptyText(sourceContext[TenantId]?)
+                and IsNonEmptyText(sourceContext[WorkspaceId]?)
+                and (sourceContext[RealmId]? = null or IsNonEmptyText(sourceContext[RealmId])),
+            serviceAccessContext =
+                if validSource then
+                    GenerateS2SAccessContextHeaderValue(
+                        sourceContext[WorkspaceId], sourceContext[TenantId], sourceContext[RealmId])
+                else
+                    error Utils[Connector.GenerateErrorRecord](
+                        "InvalidSourceAccessContext", Extension.LoadString("InvalidSourceAccessContext"),
+                        "Workspace.PrivateLink/GetSourcePrivateLinkS2SHeader")
+        in
+            if serviceAccessToken = null then []
+            else [
+                #"x-ms-s2s-actor-authorization" = serviceAccessToken,
+                #"x-ms-fabric-s2s-access-context" = serviceAccessContext,
+                #"x-ms-public-api-system-call" = "true"
+            ],
+
+    // Keep the legacy arguments and fallback until the host supplies explicit source context.
+    GetPrivateLinkS2SHeader = (workspaceId as text, optional tenantId as nullable text, optional realmId as nullable text) =>
         let
             serviceAccessToken = Extension.CurrentCredential()[Properties]?[ServiceAccessToken]?,
             _tenantId = tenantId ?? GetTenantIdFromToken(),
-            serviceAccessContext = GenerateS2SAccessContextHeaderValue(workspaceId, _tenantId)
+            serviceAccessContext = GenerateS2SAccessContextHeaderValue(workspaceId, _tenantId, realmId)
         in
-            if serviceAccessToken <> null then
+            if Utils[Value.ConvertToLogical](
+                Environment.FeatureSwitch("MashupFlight_RequireExplicitSourceAccessContext", false)) then
+                GetSourcePrivateLinkS2SHeader()
+            else if serviceAccessToken <> null then
                 [
                     // Fabric S2S Access: "x-ms-s2s-actor-authorization" and "x-ms-fabric-s2s-access-context" must go together
                     #"x-ms-s2s-actor-authorization" = serviceAccessToken,
@@ -157,6 +198,8 @@ in
     // Export record with public members only
     [
         GenerateWorkspacePLUrl = GenerateWorkspacePLUrl,
+        GenerateS2SAccessContextHeaderValue = GenerateS2SAccessContextHeaderValue,
+        GetSourceAccessContext = GetSourceAccessContext,
         GetPrivateLinkS2SHeader = GetPrivateLinkS2SHeader,
         GetWorkspaceBaseUrl = GetWorkspaceBaseUrl,
         IsWorkspacePLUrl = IsWorkspacePLUrl

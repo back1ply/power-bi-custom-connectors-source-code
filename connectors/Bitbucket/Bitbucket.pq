@@ -1,4 +1,4 @@
-[Version="1.0.1"]
+[Version="1.0.2"]
 section Bitbucket;
 
 [DataSource.Kind="Bitbucket", Publish="Bitbucket.Publish"]

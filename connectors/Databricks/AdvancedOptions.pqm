@@ -110,7 +110,7 @@ let
         in
             // flags should not override explicit settings
             enabledFlags & options,
-
+        
     ValidateAdvancedOptions = (optional options as record) as record =>
         let
             allKeys = Table.Column(AdvancedOptionsValidators, "Key"),

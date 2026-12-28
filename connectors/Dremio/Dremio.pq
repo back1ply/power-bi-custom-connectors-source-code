@@ -1,6 +1,6 @@
-[Version = "3.16.1"]
+[Version = "3.16.3"]
 section Dremio;
-ConnectorVersion = "3.16.1";
+ConnectorVersion = "3.16.3";
 
 // When set to true, additional trace information will be written out to the User log.
 // This should be set to false before release. Tracing is done through a call to
@@ -30,7 +30,9 @@ shared DremioTesting.Contents = () =>
 [
     funcsToTest = AdbcOptions,
     OAuthDiscovery = OAuthDiscoveryModule,
-    AdbcDataSource = AdbcDataSourceModule
+    AdbcDataSource = AdbcDataSourceModule,
+    WithTestConnection = DremioWithTestConnection,
+    GetAdbcOptions = GetAdbcOptions
 ];
 
 DremioTesting = [
@@ -266,7 +268,7 @@ DremioDatabaseExportV370 =
     let
         Function = (server as text, encryption as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional options as record) as table =>
             let
-              defaultOptions = if options <> null then options & [UseAdbcByDefault = UseAdbcByDefault] else [UseAdbcByDefault = UseAdbcByDefault]
+              defaultOptions = GetAdbcOptions(options)
             in
               DremioXdbcDatabase(server, encryption, engine, routingTag, routingQueue, defaultOptions),
         FunctionType = Type.ForFunction(
@@ -316,6 +318,13 @@ DremioDatabaseExportV370 =
         Value.ReplaceType(Function, WithDocumentation);
 
 DremioDatabase = (server as text, encryption as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional options as record) as table =>
+    DremioWithTestConnection(
+        () => DremioOdbcDatabase(server, encryption, engine, routingTag, routingQueue, options),
+        () => DremioAdbcDataSource(MakeAdbcUniqueIdentifier, StripAdbcPrefix(StripOdbcPrefix(server)), encryption, engine, routingTag, routingQueue, GetAdbcOptions(options)),
+        () => DremioOdbcDatabase(server, encryption, engine, routingTag, routingQueue, options),
+        "Dremio", server, options, false);
+
+DremioOdbcDatabase = (server as text, encryption as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional options as record) as table =>
     let
         Credential = Extension.CurrentCredential(),
 
@@ -686,7 +695,7 @@ DremioCloudDatabaseByServerExportV370 =
     let
         Function = (server as text, optional projectId as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional encryption as text, optional options as record) as table =>
             let
-              defaultOptions = if options <> null then options & [UseAdbcByDefault = UseAdbcByDefault] else [UseAdbcByDefault = UseAdbcByDefault]
+              defaultOptions = GetAdbcOptions(options)
             in
               DremioCloudXdbcDatabase(NormalizeServerName(server), projectId, engine, routingTag, routingQueue, encryption, defaultOptions),
         FunctionType = Type.ForFunction(
@@ -742,6 +751,13 @@ DremioCloudDatabaseByServerExportV370 =
         Value.ReplaceType(Function, WithDocumentation);
 
 DremioCloudDatabase = (server as text, optional projectId as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional encryption as text, optional options as record) as table =>
+    DremioWithTestConnection(
+        () => DremioCloudOdbcDatabase(server, projectId, engine, routingTag, routingQueue, encryption, options),
+        () => DremioCloudAdbcDataSource(MakeAdbcUniqueIdentifier, StripAdbcPrefix(StripOdbcPrefix(server)), projectId, engine, routingTag, routingQueue, encryption, GetAdbcOptions(options)),
+        () => DremioCloudOdbcDatabase(server, projectId, engine, routingTag, routingQueue, encryption, options),
+        "DremioCloud", server, options, false);
+
+DremioCloudOdbcDatabase = (server as text, optional projectId as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional encryption as text, optional options as record) as table =>
     let
         Credential = Extension.CurrentCredential(),
 
@@ -974,7 +990,10 @@ AADAuthorizationURI = "https://login.microsoftonline.com/common/oauth2/authorize
 AADSoftwareResource = "429333a8-1521-4502-9101-6d4f2c1de644";
 AADCloudResource = "https://analysis.windows.net/powerbi/connector/Dremio";
 
-UseAdbcByDefault = Logical.From(Environment.FeatureSwitch("TenantSetting_UseAdbcByDefault", false)) ?? false;
+UseAdbcByDefault = Logical.From(Environment.FeatureSwitch("TenantSetting_UseAdbcByDefault", null));
+EnableDremioAdbcByDefault = Logical.From(Environment.FeatureSwitch("MashupFlight_EnableDremioAdbcByDefault", false)) ?? false;
+EnableDremioAdbcServiceFallback = Logical.From(Environment.FeatureSwitch("MashupFlight_EnableDremioAdbcServiceFallback", false)) ?? false;
+DisableOdbcDriver = Logical.From(Environment.FeatureSwitch("MashupFlight_DisableSimbaDrillOdbcDriverInService", false)) ?? false;
 
 AdbcModuleIdentifier = () => ...;
 MakeAdbcUniqueIdentifier = (connectionString as record) as record => [Module = AdbcModuleIdentifier, Signature = connectionString];
@@ -1003,6 +1022,14 @@ StripPrefix = (input as text, prefix as text) as text =>
 StripAdbcPrefix = (server as text) as text => StripPrefix(server, "adbc://");
 StripOdbcPrefix = (server as text) as text => StripPrefix(server, "odbc://");
 
+GetDefaultImplementation = (implementation) =>
+    if implementation <> null then implementation
+    // Require both tenant opt-in and connector rollout enrollment.
+    else if UseAdbcByDefault = true and EnableDremioAdbcByDefault then "2.0"
+    // If the tenant setting is not supplied, use the separate default flight.
+    else if UseAdbcByDefault = null and EnableDremioAdbcServiceFallback then "2.0"
+    else "1.0";
+
 IsAdbcMode = (server as text, optional options as record) as logical =>
     // StripAdbcPrefix <> server means server had "adbc://" prefix
     if StripAdbcPrefix(server) <> server then
@@ -1010,11 +1037,8 @@ IsAdbcMode = (server as text, optional options as record) as logical =>
     // lets try to check for odbc:// prefix as well for future forward compatibility
     else if StripOdbcPrefix(server) <> server then
         false
-    // Implementation has lesser precedence than prefix or env switch for ADBC by default
-    else if (options <> null and options[Implementation]? = "2.0") or UseAdbcByDefault then
-        true
     else
-        false;
+        GetDefaultImplementation(options[Implementation]?) = "2.0";
 
 FilterOptionsForOdbc = (optional options as record) =>
     if options <> null then
@@ -1039,7 +1063,7 @@ FilterOptionsForOdbc = (optional options as record) =>
     else
         options;
 
-TraceImplementation = (dataSourceKind as text, isAdbc as logical, result as table) as table =>
+TraceImplementation = (dataSourceKind as text, isAdbc as logical, result as table, options as nullable record) as table =>
     let
         implementation = if isAdbc then "2.0" else "1.0",
         driverType = if isAdbc then "ADBC" else "ODBC"
@@ -1048,7 +1072,16 @@ TraceImplementation = (dataSourceKind as text, isAdbc as logical, result as tabl
             TraceLevel.Information, [
                 Name = "Dremio/Implementation",
                 Data = [],
-                SafeData = [DataSourceKind = dataSourceKind, Implementation = implementation, DriverType = driverType]
+                SafeData = [
+                    DataSourceKind = dataSourceKind,
+                    Implementation = options[Implementation]?,
+                    ExecutionImplementation = implementation,
+                    UseAdbcByDefault = UseAdbcByDefault,
+                    EnableAdbcByDefault = EnableDremioAdbcByDefault,
+                    EnableAdbcServiceFallback = EnableDremioAdbcServiceFallback,
+                    DisableOdbcDriver = DisableOdbcDriver,
+                    DriverType = driverType
+                ]
             ],
             result
         );
@@ -1059,9 +1092,13 @@ DremioXdbcDatabase = (server as text, encryption as text, optional engine as tex
         result = if isAdbc then
             DremioAdbcDataSource(MakeAdbcUniqueIdentifier, StripAdbcPrefix(server), encryption, engine, routingTag, routingQueue, options)
         else
-            DremioDatabase(StripOdbcPrefix(server), encryption, engine, routingTag, routingQueue, FilterOptionsForOdbc(options))
+            DremioOdbcDatabase(StripOdbcPrefix(server), encryption, engine, routingTag, routingQueue, FilterOptionsForOdbc(options))
     in
-        TraceImplementation("Dremio", isAdbc, result);
+        DremioWithTestConnection(
+            () => TraceImplementation("Dremio", isAdbc, result, options),
+            () => DremioAdbcDataSource(MakeAdbcUniqueIdentifier, StripAdbcPrefix(StripOdbcPrefix(server)), encryption, engine, routingTag, routingQueue, GetAdbcOptions(options)),
+            () => DremioOdbcDatabase(StripOdbcPrefix(server), encryption, engine, routingTag, routingQueue, FilterOptionsForOdbc(options)),
+            "Dremio", server, options, isAdbc);
 
 DremioCloudXdbcDatabase = (server as text, optional projectId as text, optional engine as text, optional routingTag as text, optional routingQueue as text, optional encryption as text, optional options as record) as table =>
     let
@@ -1069,9 +1106,63 @@ DremioCloudXdbcDatabase = (server as text, optional projectId as text, optional 
         result = if isAdbc then
             DremioCloudAdbcDataSource(MakeAdbcUniqueIdentifier, StripAdbcPrefix(server), projectId, engine, routingTag, routingQueue, encryption, options)
         else
-            DremioCloudDatabase(StripOdbcPrefix(server), projectId, engine, routingTag, routingQueue, encryption, FilterOptionsForOdbc(options))
+            DremioCloudOdbcDatabase(StripOdbcPrefix(server), projectId, engine, routingTag, routingQueue, encryption, FilterOptionsForOdbc(options))
     in
-        TraceImplementation("DremioCloud", isAdbc, result);
+        DremioWithTestConnection(
+            () => TraceImplementation("DremioCloud", isAdbc, result, options),
+            () => DremioCloudAdbcDataSource(MakeAdbcUniqueIdentifier, StripAdbcPrefix(StripOdbcPrefix(server)), projectId, engine, routingTag, routingQueue, encryption, GetAdbcOptions(options)),
+            () => DremioCloudOdbcDatabase(StripOdbcPrefix(server), projectId, engine, routingTag, routingQueue, encryption, FilterOptionsForOdbc(options)),
+            "DremioCloud", server, options, isAdbc);
+
+GetAdbcOptions = (options as nullable record) as record =>
+    (options ?? []) & [UseAdbcByDefault = GetDefaultImplementation(null) = "2.0"];
+
+WithEnabledDriver = (isAdbc as logical, action as function) =>
+    if not isAdbc and DisableOdbcDriver then
+        error Error.Record("DataSource.Error", Extension.LoadString("OdbcDriverDisabled"), [Implementation = "1.0"])
+    else action();
+
+DremioWithTestConnection = (getSource as function, getAdbcSource as function, getOdbcSource as function, kind as text, server as text, options as nullable record, isAdbc as logical) as table =>
+    let
+        source = WithEnabledDriver(isAdbc, getSource),
+        useConnection = AdbcDataSourceModule[ParseUseAdbcConnectionOption](options)[useConn],
+        rootType = AdbcDataSourceModule[MakeNavTableType](false),
+        odbcRoot = Table.AddColumn(#table(rootType, {}), "Description", each null, type nullable text),
+        orderedOdbcRootType = Value.ReplaceMetadata(
+            Type.ReplaceTableKeys(
+                Value.Type(Table.ReorderColumns(odbcRoot, {"Name", "Description", "Data", "Kind"})),
+                Type.TableKeys(rootType)),
+            Value.Metadata(rootType))
+    in
+        // Keep metadata available without initializing a driver.
+        Table.View(null, [
+            GetType = () => if isAdbc and useConnection then rootType else orderedOdbcRootType,
+            GetRows = () => source,
+            OnSelectRows = (selector) => Table.SelectRows(source, selector),
+            OnNativeQuery = (query, parameters, nativeOptions) =>
+                try Value.NativeQuery(source, query, parameters, nativeOptions) catch (e) => error Table.ViewError(e),
+            OnNativeStatement = (query, parameters, nativeOptions) =>
+                try ValueAction.NativeStatement(source, query, parameters, nativeOptions) catch (e) => error Table.ViewError(e),
+            OnTestConnection = () => WithEnabledDriver(isAdbc, () =>
+                Diagnostics.Trace(TraceLevel.Information, [
+                    Name = "Dremio/TestConnection",
+                    Data = [],
+                    SafeData = [
+                        DataSourceKind = kind,
+                        Implementation = options[Implementation]?,
+                        TestImplementation = if isAdbc then "2.0" else "1.0",
+                        UseAdbcByDefault = UseAdbcByDefault,
+                        EnableAdbcByDefault = EnableDremioAdbcByDefault,
+                        EnableAdbcServiceFallback = EnableDremioAdbcServiceFallback,
+                        DisableOdbcDriver = DisableOdbcDriver,
+                        DriverType = if isAdbc then "ADBC" else "ODBC"
+                    ]
+                ], () => DataSource.TestConnection(if isAdbc then getAdbcSource() else getOdbcSource()), true)),
+            ThrowFoldingFailures = false
+        ]);
+
+DataSource.TestConnection = try #shared[DataSource.TestConnection] otherwise (table) =>
+    error Error.Record("Expression.Error", "The DataSource.TestConnection function is not available in this environment");
 
 Extension.LoadExpression = (name as text) =>
     let

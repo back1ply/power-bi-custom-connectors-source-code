@@ -17,6 +17,6 @@ Examples describe archived source and have not been runtime-tested. Pattern page
 
 [Download the OKF bundle](https://back1ply.github.io/power-bi-custom-connectors-source-code/knowledge.zip).
 
-* [Connectors](connectors/index.md) - All 135 connectors in the archive, and their source files.
+* [Connectors](connectors/index.md) - All 138 connectors in the archive, and their source files.
 * [Topics](topics/index.md) - One topic per Power Query SDK concept: the patterns that explain it (23 in all) and which connectors use each approach.
 * [Refresh log](log.md) - Successful refreshes, verification checks, and package changes.

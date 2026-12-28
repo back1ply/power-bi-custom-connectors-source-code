@@ -1,4 +1,4 @@
-﻿(source as text, VenaBasic as text, Utils as record, pbic_version as text, apiVersion as text, configType as text, pageSize as text, showOperationalTables as logical, optional modelQuery as text) as table =>
+﻿(source as text, VenaBasic as text, Utils as record, pbic_version as text, apiVersion as text, configType as text, pageSize as text, showOperationalTables as logical, showTextIntersections as logical, optional modelQuery as text) as table =>
     let
         // Pull helper methods from the Utils file
         Hierarchies.CreateTablesForModel = Utils[Hierarchies.CreateTablesForModel],
@@ -39,9 +39,9 @@
                             let
                                 valuesRow = 
                                     if configType = "paginated" then
-                                        Values.CreateTableForModelWithNewExportApiJson(modelUrl, VenaBasic, pbic_version, pageSize, modelQuery)
+                                        Values.CreateTableForModelWithNewExportApiJson(modelUrl, VenaBasic, pbic_version, pageSize, showTextIntersections, modelQuery)
                                     else
-                                        Values.CreateTableForModel(modelUrl, VenaBasic, pbic_version, modelQuery),
+                                        Values.CreateTableForModel(modelUrl, VenaBasic, pbic_version, showTextIntersections, modelQuery),
 
                                 hierarchiesCSVRows = Hierarchies.CreateTablesForModel(modelUrl, VenaBasic, pbic_version, apiVersion, modelQuery)
                             in

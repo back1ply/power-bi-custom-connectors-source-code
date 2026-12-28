@@ -8,6 +8,7 @@ let
 
     // Sovereign cloud resource lookup tables
     AadSqlResourceEnv = [
+        bleu        = "https://database.sovcloud-api.fr/",
         china       = "https://database.chinacloudapi.cn/",
         gcc         = "https://database.usgovcloudapi.net/",
         gcc_dod     = "https://database.usgovcloudapi.net/",
